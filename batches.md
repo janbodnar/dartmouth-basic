@@ -227,17 +227,22 @@ for the command transcript, file mapping and Linux terminal behavior.
 
 ## 12. Audit coverage and release the interpreter
 
-- [ ] On a clean Linux checkout, run `go test ./...`, `go vet ./...` and
+- [x] On a clean Linux checkout, run `go test ./...`, `go vet ./...` and
   `go build -o ./basic ./cmd/basic`. Repeat the batch 4 smoke tests.
-- [ ] Publish build and run instructions, edition-specific coverage,
+- [x] Publish build and run instructions, edition-specific coverage,
   substitutions, approximations and unresolved differences. Credit
   transcripts as “Dartmouth BASIC (May 1964) reimplementation.”
-
-- [ ] Check the coverage report against all 14 operations, built-ins,
-  session commands and acceptance examples. Verify that batches 1–11
-  meet their completion criteria.
+- [x] Check the coverage report against all 14 operations, built-ins,
+  session commands and acceptance examples.
+- [ ] Verify that batches 1–11 meet their completion criteria.
 
 **Done when** the clean build, automated tests, historical comparisons
 and interactive transcripts pass. Publish any remaining historical
 uncertainties with their impact. If required behavior remains unverified
 or unimplemented, label the release partial and leave this batch open.
+
+The [release guide](README.md) labels this release partial. The
+[clean-checkout audit](evidence.md#batch-12-release-audit) passed tests,
+vet, build and the smoke programs on Linux with Go 1.22.12 and Go 1.27.0.
+Batch 12 remains open for direct May Part II evidence and the unresolved
+glyph and PRINT differences.

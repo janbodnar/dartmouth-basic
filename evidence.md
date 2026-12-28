@@ -3,7 +3,7 @@
 Page numbers refer to the printed manuals. **May** is the May first-draft
 facsimile, **Oct** is the October 1 manual, and **Kurtz** is the 2005
 retrospective. The facsimile ends at printed p. 23 and omits the Part II
-cited on pp. 3 and 5. Dartmouth Library's catalog record identifies a
+cited on pp. 4–6. Dartmouth Library's catalog record identifies a
 1964 copy by the October manual's title. It does not establish a May Part
 II. The manual's date defines this project profile. The implementation
 used on May 1 remains a separate historical question.
@@ -72,8 +72,8 @@ CLI and tests edition boundaries. Batch 10 checks the full historical listings.
 | LOG | May pp. 5, 13, 21, natural log and derived base-ten log | Use natural log and report a runtime error on nonpositive input | B6 LOG(1), nonpositive input and logarithm example | Exact May behavior for nonpositive input |
 | SQR | May pp. 5, 21–22, root of magnitude and negative-discriminant example | Return root of magnitude | B6 SQR(-4) produces 2 | Whether May also warned, as Kurtz remembers |
 | ABS | May p. 5, magnitude | Use absolute value | B6 ABS(-4) produces 4 | |
-| INT | May p. 5 names it. The 6 September run reproduced on Oct p. 44 uses INT(X/Y). Oct p. 39 gives INT(-7.8) = -7, and Kurtz corroborates truncation | Truncate toward zero following the October manual | B6/B9 positive and negative argument | May Part II confirmation of behavior |
-| RND | May p. 5 names it. Oct pp. 39–41 describes ignored argument and repeatable run sequence, with a September 6 terminal example. Kurtz corroborates dummy argument | Require one dummy argument and use a repeatable PCG sequence in [0, 1) | B6/B9 ignored argument, range and repeated runs | May argument syntax, endpoints, generator, seed and output sequence |
+| INT | May p. 6 names it. The 6 September run reproduced on Oct p. 44 uses INT(X/Y). Oct p. 39 gives INT(-7.8) = -7, and Kurtz corroborates truncation | Truncate toward zero following the October manual | B6/B9 positive and negative argument | May Part II confirmation of behavior |
+| RND | May p. 6 names it. Oct pp. 39–41 describes ignored argument and repeatable run sequence, with a September 6 terminal example. Kurtz corroborates dummy argument | Require one dummy argument and use a repeatable PCG sequence in [0, 1) | B6/B9 ignored argument, range and repeated runs | May argument syntax, endpoints, generator, seed and output sequence |
 | Array references and storage | May p. 5 establishes vectors and matrices. Oct pp. 36–38, 55–57 gives one/two subscripts, bounds inclusive from 0, defaults through 10 and 1500 aggregate elements. The run on p. 37 is dated 6 September | Implement the October rules provisionally with zero-filled storage on each run | B7 ranks, bounds, READ/LET/PRINT and fresh state | May origin, dimension limits, default sizes and index conversion |
 
 ## Linux files and streams
@@ -454,3 +454,42 @@ checks the saved file itself. Additional cases retrieve it with OLD,
 recover from a missing file, interrupt a live run with STOP, and exit
 from READY. The saved-file command prints only the program records and
 continues to report diagnostics on stderr.
+
+## Batch 12 release audit
+
+**Partial May 1964 release.** The [release guide](README.md) lists the
+14 statements in the reconstructed inventory, all ten named built-ins,
+the session commands and the acceptance programs. The May and October
+sources support the edition boundaries in that list.
+[May draft](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf)
+· [October manual](https://alandix.com/wp-content/uploads/2021/07/BASIC_Oct64.pdf)
+
+The release candidate was captured in a temporary Git repository,
+including the Batch 10 and 11 changes from the working tree. Each
+toolchain started from a separate clean checkout of that snapshot.
+On Linux amd64, Go 1.22.12 and Go 1.27.0 both passed `go test ./...`,
+`go vet ./...` and `go build -o ./basic ./cmd/basic`. Both binaries
+produced `" 15.\n"` and `" 9.\n"` in the Batch 4 smoke checks, with
+empty stderr. Each binary also ran the 24 runnable fixtures and
+rejected both invalid fixtures. The worked programs and corrected
+manual listing matched their recorded Linux output. In each binary's
+session smoke test, both interactive runs and the run of the saved
+file produced exactly `" 7.\n"`.
+
+| Batch | Release audit |
+| --- | --- |
+| 1 | The surviving edition and fixtures are documented. Exact May comparison and PRINT evidence remains open. |
+| 2 | Numbered parser, validation and source locations pass the regression suite. |
+| 3 | Scalar execution and the Linux output contract pass. Historical arithmetic and formatting approximations are recorded. |
+| 4 | Branches, loops and both summation smoke programs pass. |
+| 5 | READ ordering, limits, repeat runs and exhaustion pass. Partial-READ behavior remains a documented host choice. |
+| 6 | Mathematical functions and DEF pass, including the independent logarithm calculation. Exact May INT and RND rules are tracked in Batch 9. |
+| 7 | Indexed operations and DIM pass with October rules. Direct May syntax, dimensions and limits remain unverified. |
+| 8 | GOSUB and RETURN pass with September–October rules. May call, return and nesting rules remain unverified. |
+| 9 | The reconstructed statement inventory and October INT and RND behavior pass CLI tests. Direct May evidence for the Part II inventory and the two built-ins is missing. |
+| 10 | All worked and tutorial listings and the isolated errors pass their recorded checks. Exact PRINT layout, the initial quadratic blank record and the overprinted inequality glyph remain open. |
+| 11 | Editing, save and OLD retrieval, repeated RUN, error recovery, STOP and saved-file parity pass transcript checks. |
+
+The completion criteria for a fully verified May release are still
+open. See the [archival leads](#remaining-source-work) and the
+[historical formatting comparison](#output-and-formatting-differences).
