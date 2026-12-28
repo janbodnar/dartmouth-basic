@@ -76,17 +76,21 @@ for the remaining alignment checks.
 
 ## 4. Add branches and loops — first runnable milestone
 
-- [ ] Parse GO TO and IF ... THEN. Resolve destinations before execution.
+- [x] Parse GO TO and IF ... THEN. Resolve destinations before execution.
   Test each comparison, taken and untaken branches and missing targets.
-- [ ] Pair FOR and NEXT before execution. Test nesting, mismatches,
+- [x] Pair FOR and NEXT before execution. Test nesting, mismatches,
   expression bounds, entry tests, STEP and final indices. Record evidence
   for zero and negative increments before choosing their behavior.
-- [ ] Build with `go build -o ./basic ./cmd/basic` and run
-  `./basic run sum.bas` with the fixture from batch 1.
+- [x] Build with `go build -o ./basic ./cmd/basic` and run
+  `./basic run testdata/original/sum.bas` and the STEP 2 fixture.
 
 **Done when** a test observes successive totals of 1, 3, 6, 10 and 15,
 the CLI prints only the final value 15, and the STEP 2 variant prints 9.
 Check spacing and line endings separately against the formatting rules.
+
+Batch 4 is complete. The unmodified fixtures produce one Linux PRINT record
+each, `" 15.\n"` and `" 9.\n"`. Tests also check the intermediate totals.
+See the [control-flow evidence](evidence.md#branch-and-loop-choices).
 
 ## 5. Implement READ and DATA
 

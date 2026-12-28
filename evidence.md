@@ -11,8 +11,9 @@ used on May 1 remains a separate historical question.
 Tests in the register are acceptance cases for the cited batches.
 Batch 1's executable regression covers the two original source files.
 Batch 2 checks the parser and saved-file CLI, including source diagnostics.
-Batch 3 covers scalar execution and PRINT output. Batch 10 checks the full
-historical listings.
+Batch 3 covers scalar execution and PRINT output. Batch 4 runs the
+summation fixtures through the CLI. Batch 10 checks the full historical
+listings.
 
 ## Statements
 
@@ -21,9 +22,9 @@ historical listings.
 | LET | May pp. 3–6, assignment of `(7+8)/3` | Require LET for assignment | B2–3 assignment example yields 5 | |
 | PRINT | May pp. 7–8, 21–23, numeric columns, blank PRINT and label followed by an expression | Preserve these forms | B2 parse blank PRINT, labels, expressions and comma-separated fields. B3 and B10 compare records | Exact format below |
 | FOR | May pp. 9–10, fifth powers and STEP 2. Counter is one letter and bounds can be formulas | Require a letter for May FOR | B4 both sums and formula bounds | Loop details below |
-| NEXT | May pp. 9–10, `NEXT N` | Require the matching counter | B4 nesting and mismatches | Effects of jumping across a loop |
+| NEXT | May pp. 9–10, `NEXT N` | Pair lexically nested loops by counter before execution | B4 nesting, mismatches and branches | Historical effects of jumping across a loop |
 | GO TO | May pp. 11–12, 23, both `GOTO 160` and `GO TO 60` appear in the worked program | Accept both spellings and resolve targets before execution | B4 branch and missing target | Other spacing inside keywords |
-| IF … THEN | May pp. 11–12, 23, conditional transfer such as `IF Y > 0 THEN 150` | Destination is a line number | B4 six relations, both outcomes and missing target | Printed compound relation glyphs |
+| IF … THEN | May pp. 11–12, 23, conditional transfer such as `IF Y > 0 THEN 150` | Resolve the destination line before execution | B4 six relations, both outcomes and missing target | Exact May inequality mark |
 | DEF | May p. 13, FNC with parameter Z and FNS using external P. P. 21 calls FNL before its textual definition | Register definitions before execution | B6 forward call, local parameter and external lookup | Whether the advice against reusing the formal elsewhere was enforced. P. 23's replacement definition has Z as formal and X in the body |
 | READ | May pp. 13–15, consecutive READs and repeating a READ after a branch | Single cursor per run | B5 order, rewind on fresh run and exhaustion | Status and diagnostic on exhaustion |
 | DATA | May pp. 13–15, several comma-separated lists, maximum 200 numbers | Collect in instruction order during validation | B5 split lines, 200 and 201 values | Exact per-line length limit |
@@ -47,12 +48,12 @@ historical listings.
 | Numeric literals | May p. 5, 9-digit limit, decimal forms and E notation | Count significand digits during parsing and retain the decimal literal for evaluation | B2 decimals, digit limit, malformed and spaced E notation. B3 evaluation and runtime range | Exact exponent spelling and literal range |
 | Grouping and precedence | May pp. 5–6, arithmetic expressions and parentheses | Preserve grouping and the documented precedence tiers. Retain the Batch 2 choice to bind power above prefix signs and associate chained powers to the right. Kurtz gives higher precedence to prefix signs and describes left association in his emulation note | B2 parse tree structure. B3 evaluation | Historical sign versus power and chained powers |
 | Power | May p. 5, upward arrow denotes exponentiation of the magnitude | Use `^` as Linux spelling and accept UTF-8 `↑`. Report a runtime error for zero to a nonpositive power | B3 compare a negative variable cubed with repeated multiplication and test zero powers | May zero to nonpositive powers and arithmetic diagnostics |
-| Comparisons | May pp. 11–12, 23, equality and strict comparisons visible in worked listings. Oct pp. 27–28, 50, six relations with special card equivalents | Use `=`, `<`, `>`, `<=`, `>=`, `<>` as proposed Linux spellings | B4 true and false for each | Visual check of May's compound symbols pending. Card equivalents are October comparisons |
+| Comparisons | May p. 12 shows six relations, with clear `<=` and `>=` and a dark inequality mark. Oct pp. 28–29, 50 give six relations and card equivalents | Accept `=`, `<`, `>`, `<=`, `>=`, `<>` and the UTF-8 aliases `≤`, `≥`, `≠` | B4 true and false for each | Exact May inequality mark and card substitutions |
 | Internal arithmetic | May p. 5 associates the nine-digit input limit with accuracy. Kurtz describes roughly 30 bits of precision and base-2 exponent bounds −256 to +255 | Use Go float64 with runtime errors for division by zero, arithmetic outside the representable range and underflow to zero | B3 rounding, range, division by zero and prior output | Exact May rounding, range and overflow/underflow response |
 | PRINT labels | May pp. 7–8, 23, blank PRINT and adjacent label and expression | Support blank PRINT, quoted labels and demonstrated adjacency | B3 byte comparisons | Escaped quotes and allowed label glyphs |
 | PRINT columns | May pp. 7–8, multiple values separated by commas. Oct pp. 31–35 describes packed output | Use five 15-character zones provisionally. A label immediately followed by a number reserves at least two zones before a comma. Require a field on each side of a comma. Hold semicolon support pending May evidence | B2 comma-separated fields and missing fields. B3 column offsets, wrapping and separators | Exact May zones, margins and trailing separators |
 | PRINT numeric fields | May pp. 7–8, 21–23, output such as `1.5797` and `.837585` | Use a sign position and LF records. Apply the numeric rules below | B3 signs, padding, precision, exponent format and rounding edges | Exact May padding, scientific thresholds and spelling |
-| Loop traversal | May pp. 9–10, unit step, explicit STEP 2 and expression bounds. Oct pp. 12–13 is comparison evidence | Preserve the verified examples. Defer edge behavior to B4 | B4 bounds, nested loops, skipped loops, negative and zero step and final index | Entry tests, bound evaluation timing and index on exit |
+| Loop traversal | May pp. 9–10, unit step, explicit STEP 2 and expression bounds. Oct pp. 29–30 give negative STEP, entry tests and final indices | Apply the rules below | B4 bounds, nested loops, skipped loops, negative and zero step and final index | May descending loops, zero STEP, bound evaluation timing and final index |
 | DATA exhaustion | May p. 15, repeated READ stops when values run out. The quadratic listing on pp. 21–22 uses this for termination | Preserve output already produced. Defer choice of success versus error to B5 | B5 loop reads past last entry, B10 quadratic program | Exact May terminal wording and which exhaustion cases are errors |
 
 ## Built-ins and arrays
@@ -114,6 +115,33 @@ historical listings.
   and an unpadded decimal exponent, with a minus sign for negative exponents.
   The October rules inform the digit and threshold choices. [October numeric rules](https://www.bitsavers.org/pdf/dartmouth/dtss/196410_BASIC.pdf#page=40)
 
+## Branch and loop choices
+
+- May p. 12 prints `<=` and `>=`. The inequality mark is dark both in
+  the relation table and in the p. 21 quadratic program. The Linux
+  spelling `<>` follows the October table. Unicode equivalents are host
+  aliases. [May comparison table](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=8)
+  · [May quadratic listing](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=13)
+  · [October comparison table](https://alandix.com/wp-content/uploads/2021/07/BASIC_Oct64.pdf#page=35)
+- May pp. 9–10 show unit increments, STEP 2 and formula bounds. October
+  pp. 29–30 give inclusive entry tests for either step direction and
+  retain the last counter value on normal exit. An empty loop leaves
+  the counter at its start minus its step. The interpreter uses those
+  rules and evaluates start, limit and step once at FOR entry, before
+  it assigns the counter. NEXT advances the current counter value and
+  tests it with binary64 comparisons. [May loop examples](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=7)
+  · [October loop rules](https://alandix.com/wp-content/uploads/2021/07/BASIC_Oct64.pdf#page=35)
+- The May and October sections leave zero STEP unspecified. GE's 1970
+  guide documents that a zero step could loop indefinitely. The Linux
+  runtime diagnoses zero STEP at FOR and a nonzero step rounded away at
+  NEXT if the loop would otherwise continue. [GE 1970 reference, loop section](https://www.bitsavers.org/pdf/ge/MarkII_Timesharing/711224B_BASIC_Language_Reference_Manual_Nov1970.pdf#page=27)
+- Resolve every branch target and pair FOR/NEXT in numeric order before
+  execution. Nested loops use distinct counters. A taken branch drops
+  the loops it leaves and can target FOR to start a new traversal.
+  Transferring into an inactive body or its NEXT is a runtime error.
+  A branch within an active loop can target NEXT, as in the May p. 12
+  sine search. [May branch into active NEXT](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=8)
+
 ## Edition comparison and remaining source work
 
 - **May Part II remains unverified.** The working hypothesis is **DIM,
@@ -141,8 +169,8 @@ historical listings.
   Linux uses ordinary ASCII O in keywords. The indexed May text also
   varies between caret and arrow in examples. Original glyphs and column
   positions should be recorded against page images in historical fixtures.
-  Batch 3 checked the rendered PRINT examples. Exact whitespace and the
-  compound comparison glyphs remain open.
+  Batches 3 and 4 checked the rendered PRINT and comparison examples.
+  Exact PRINT whitespace and the May inequality mark remain open.
 - The strongest archival lead is the Thomas E. Kurtz papers,
   **MS-1144 Box 10**, which Rauner describes as his collection of BASIC
   texts. The public description leaves the presence of Part II open.

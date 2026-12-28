@@ -17,7 +17,16 @@ const (
 	letKeyword
 	printKeyword
 	endKeyword
+	goKeyword
+	gotoKeyword
+	ifKeyword
+	thenKeyword
+	forKeyword
+	toKeyword
+	stepKeyword
+	nextKeyword
 	equal
+	relation
 	comma
 	leftParen
 	rightParen
@@ -62,6 +71,22 @@ func (lx *lexer) scan() token {
 			tok.kind = printKeyword
 		case "END":
 			tok.kind = endKeyword
+		case "GO":
+			tok.kind = goKeyword
+		case "GOTO":
+			tok.kind = gotoKeyword
+		case "IF":
+			tok.kind = ifKeyword
+		case "THEN":
+			tok.kind = thenKeyword
+		case "FOR":
+			tok.kind = forKeyword
+		case "TO":
+			tok.kind = toKeyword
+		case "STEP":
+			tok.kind = stepKeyword
+		case "NEXT":
+			tok.kind = nextKeyword
 		default:
 			tok.kind = identifier
 		}
@@ -85,6 +110,21 @@ func (lx *lexer) scan() token {
 		switch char {
 		case '=':
 			tok.kind = equal
+		case '<', '>':
+			tok.kind = relation
+			if lx.next < len(lx.line) {
+				next := lx.line[lx.next]
+				if next == '=' || char == '<' && next == '>' {
+					lx.next++
+					tok.text = lx.line[start:lx.next]
+				}
+			}
+		case '≤':
+			tok.kind, tok.text = relation, "<="
+		case '≥':
+			tok.kind, tok.text = relation, ">="
+		case '≠':
+			tok.kind, tok.text = relation, "<>"
 		case ',':
 			tok.kind = comma
 		case '(':

@@ -34,6 +34,7 @@ func (pos Position) String() string {
 // Program holds validated instructions in increasing BASIC number order.
 type Program struct {
 	Lines []Line
+	flow  []lineFlow
 }
 
 type Line struct {
@@ -63,9 +64,32 @@ type PrintField struct {
 
 type End struct{}
 
+type GoTo struct {
+	Target int
+}
+
+type If struct {
+	Left, Right Expr
+	Relation    string
+	Target      int
+}
+
+type For struct {
+	Name               string
+	Start, Limit, Step Expr // A nil Step uses the default increment of one.
+}
+
+type Next struct {
+	Name string
+}
+
 func (Let) statement()   {}
 func (Print) statement() {}
 func (End) statement()   {}
+func (GoTo) statement()  {}
+func (If) statement()    {}
+func (For) statement()   {}
+func (Next) statement()  {}
 
 type Expr interface {
 	expression()

@@ -14,6 +14,6 @@ the accompanying notes. Credit historical transcripts as “Dartmouth BASIC
 | [invalid/end-before-print.bas](invalid/end-before-print.bas) | Original negative case derived from the assignment example by swapping PRINT and END. May pp. 3, 19–20. | Source error at physical line 2, BASIC 20. Empty stdout and status 1 under the Linux contract. |
 
 Run the fixture integrity, parser, runtime and CLI tests with
-`go test ./...`. The assignment adaptation produces the Linux output
-`" 5.\n"`. Batch 4 will execute both summation programs with the
-interpreter.
+`go test ./...`. The assignment adaptation produces `" 5.\n"`.
+The summation fixtures each produce one record, `" 15.\n"` for
+`sum.bas` and `" 9.\n"` for `sum-step2.bas`.

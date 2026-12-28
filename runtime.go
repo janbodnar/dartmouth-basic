@@ -19,10 +19,14 @@ func (err *RuntimeError) Unwrap() error {
 	return err.Err
 }
 
-// Run executes a parsed program with a fresh set of scalar variables.
+// Run executes a parsed program with fresh scalar variables and loop state.
 func (program *Program) Run(output io.Writer) error {
 	variables := make(map[string]float64)
-	for _, line := range program.Lines {
+	var loops []loopState
+	for pc := 0; pc < len(program.Lines); {
+		line := program.Lines[pc]
+		next := pc + 1
+		target := -1
 		switch statement := line.Statement.(type) {
 		case Let:
 			value, err := evaluate(statement.Value, variables)
@@ -34,13 +38,126 @@ func (program *Program) Run(output io.Writer) error {
 			if err := executePrint(statement, variables, output); err != nil {
 				return &RuntimeError{line.Position, err}
 			}
+		case GoTo:
+			target = program.flow[pc].destination
+		case If:
+			taken, err := testCondition(statement, variables)
+			if err != nil {
+				return &RuntimeError{line.Position, err}
+			}
+			if taken {
+				target = program.flow[pc].destination
+			}
+		case For:
+			start, loop, err := beginLoop(pc, statement, variables)
+			if err != nil {
+				return &RuntimeError{line.Position, err}
+			}
+			if loop.includes(start) {
+				variables[statement.Name] = start
+				loops = append(loops, loop)
+			} else {
+				skipped, err := calculate("-", start, loop.step)
+				if err != nil {
+					return &RuntimeError{line.Position, err}
+				}
+				variables[statement.Name] = skipped
+				next = program.flow[pc].destination + 1
+			}
+		case Next:
+			loop := loops[len(loops)-1]
+			current := variables[statement.Name]
+			candidate := current + loop.step
+			if current != loop.limit && loop.includes(candidate) {
+				if candidate == current {
+					return &RuntimeError{line.Position, fmt.Errorf("STEP does not advance counter %s at float64 precision", statement.Name)}
+				}
+				variables[statement.Name] = candidate
+				next = program.flow[pc].destination + 1
+			} else {
+				loops = loops[:len(loops)-1]
+			}
 		case End:
 			return nil
 		default:
 			return &RuntimeError{line.Position, fmt.Errorf("unsupported statement %T", statement)}
 		}
+		if target >= 0 {
+			// A branch can leave active loops but cannot enter the body of
+			// a loop whose FOR has not run. Targeting a FOR restarts it.
+			required := program.flow[target].enclosing
+			for len(loops) > 0 && loops[len(loops)-1].opening != required {
+				loops = loops[:len(loops)-1]
+			}
+			if required != noLoop && len(loops) == 0 {
+				return &RuntimeError{line.Position, fmt.Errorf("branch to BASIC %d enters an inactive FOR loop", program.Lines[target].Position.Number)}
+			}
+			next = target
+		}
+		pc = next
 	}
 	return fmt.Errorf("program ended without END")
+}
+
+func testCondition(statement If, variables map[string]float64) (bool, error) {
+	left, err := evaluate(statement.Left, variables)
+	if err != nil {
+		return false, err
+	}
+	right, err := evaluate(statement.Right, variables)
+	if err != nil {
+		return false, err
+	}
+	switch statement.Relation {
+	case "=":
+		return left == right, nil
+	case "<":
+		return left < right, nil
+	case ">":
+		return left > right, nil
+	case "<=":
+		return left <= right, nil
+	case ">=":
+		return left >= right, nil
+	case "<>":
+		return left != right, nil
+	default:
+		return false, fmt.Errorf("unsupported comparison %q", statement.Relation)
+	}
+}
+
+type loopState struct {
+	opening     int
+	limit, step float64
+}
+
+func beginLoop(opening int, statement For, variables map[string]float64) (float64, loopState, error) {
+	loop := loopState{opening: opening, step: 1}
+	start, err := evaluate(statement.Start, variables)
+	if err != nil {
+		return 0, loop, err
+	}
+	loop.limit, err = evaluate(statement.Limit, variables)
+	if err != nil {
+		return 0, loop, err
+	}
+	if statement.Step != nil {
+		loop.step, err = evaluate(statement.Step, variables)
+		if err != nil {
+			return 0, loop, err
+		}
+	}
+	if loop.step == 0 {
+		return 0, loop, fmt.Errorf("FOR STEP must be nonzero")
+	}
+	return start, loop, nil
+}
+
+func (loop loopState) includes(value float64) bool {
+	if loop.step < 0 {
+		return value >= loop.limit
+	}
+	return value <= loop.limit
 }
 
 func executePrint(statement Print, variables map[string]float64, output io.Writer) error {

@@ -23,6 +23,14 @@ func TestRun(t *testing.T) {
 	if err := os.WriteFile(lateRuntime, []byte("10 PRINT 1\n20 LET A=1/0\n30 END"), 0600); err != nil {
 		t.Fatal(err)
 	}
+	missingTarget := filepath.Join(dir, "missing-target.bas")
+	if err := os.WriteFile(missingTarget, []byte("10 PRINT 1\n20 IF 1=2 THEN 99\n30 END"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	unpairedLoop := filepath.Join(dir, "unpaired-loop.bas")
+	if err := os.WriteFile(unpairedLoop, []byte("10 PRINT 1\n20 FOR I=1 TO 5\n30 END"), 0600); err != nil {
+		t.Fatal(err)
+	}
 	for _, test := range []struct {
 		name string
 		args []string
@@ -38,9 +46,13 @@ func TestRun(t *testing.T) {
 		{"read failure", []string{"run", dir}, 1, "", "reading source"},
 		{"valid with suffix", []string{"run", "../../testdata/adaptations/assignment.bas"}, 0, " 5.\n", ""},
 		{"valid without suffix", []string{"run", path}, 0, " 1.\n", ""},
+		{"unit step sum", []string{"run", "../../testdata/original/sum.bas"}, 0, " 15.\n", ""},
+		{"step two sum", []string{"run", "../../testdata/original/sum-step2.bas"}, 0, " 9.\n", ""},
 		{"invalid source", []string{"run", "../../testdata/invalid/end-before-print.bas"}, 1, "", "end-before-print.bas:2:1 (BASIC 20)"},
 		{"late syntax error", []string{"run", lateSyntax}, 1, "", "late-syntax.bas:2:10 (BASIC 20)"},
 		{"late runtime error", []string{"run", lateRuntime}, 1, " 1.\n", "late-runtime.bas:2:1 (BASIC 20): division by zero"},
+		{"undefined branch", []string{"run", missingTarget}, 1, "", "missing-target.bas:2:1 (BASIC 20): undefined destination BASIC 99"},
+		{"unpaired loop", []string{"run", unpairedLoop}, 1, "", "unpaired-loop.bas:2:1 (BASIC 20): FOR I without NEXT"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			var stdout, stderr bytes.Buffer

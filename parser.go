@@ -68,6 +68,9 @@ func Parse(filename string, source io.Reader) (*Program, error) {
 	if _, ok := program.Lines[last].Statement.(End); !ok {
 		return nil, &SyntaxError{program.Lines[last].Position, "last instruction must be END"}
 	}
+	if err := program.resolveControlFlow(); err != nil {
+		return nil, err
+	}
 	return program, nil
 }
 
@@ -104,6 +107,19 @@ func (p *lineParser) parseStatement() (Statement, error) {
 	case endKeyword:
 		p.advance()
 		statement = End{}
+	case gotoKeyword, goKeyword:
+		statement, err = p.parseGoTo()
+	case ifKeyword:
+		p.advance()
+		statement, err = p.parseIf()
+	case forKeyword:
+		p.advance()
+		statement, err = p.parseFor()
+	case nextKeyword:
+		p.advance()
+		var name string
+		name, err = p.parseCounter()
+		statement = Next{Name: name}
 	case eol:
 		return nil, p.fail("expected a statement after instruction number")
 	default:
