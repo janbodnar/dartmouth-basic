@@ -26,11 +26,11 @@ Historical output, diagnostics and runtime behavior are checked in later batches
 | READ | May pp. 13–15, consecutive READs and repeating a READ after a branch | Single cursor per run | B5 order, rewind on fresh run and exhaustion | Status and diagnostic on exhaustion |
 | DATA | May pp. 13–15, several comma-separated lists, maximum 200 numbers | Collect in instruction order during validation | B5 split lines, 200 and 201 values | Exact per-line length limit |
 | END | May pp. 3, 19–20, last instruction required | Require one final END after sorting | B2 misplaced, duplicate and absent END | |
-| DIM | May p. 5 names vectors and matrices. Oct pp. 36–38, 57 gives DIM with one or two integer bounds | Leave declaration pending May evidence | B7 declared and implicit arrays | Whether May used this keyword, grammar and defaults |
-| GOSUB | Oct pp. 41–42, 57, call by line number. Kurtz also lists it | Candidate for Part II | B8 repeated calls and missing targets | May syntax, nesting and interactions with loops |
-| RETURN | Oct pp. 41–42, 54, 57, resume after a call or report illegal return | Candidate for Part II | B8 nested returns and unmatched RETURN | May semantics and nesting limits |
-| REM | Oct p. 57, free-form remark | Candidate for Part II | B9 remark has no runtime effect if verified | May availability |
-| Numbered STOP | Oct pp. 29–30, 57, an operandless stop. May pp. 16–20 describe terminal commands, a separate source of evidence | Candidate for Part II | B9 early termination if verified | Whether May had numbered STOP |
+| DIM | May p. 5 names vectors and matrices. Oct pp. 36–38, 57 gives DIM with one or two integer bounds | Working hypothesis for May Part II | B7 declared and implicit arrays | May keyword, grammar, index origin and defaults |
+| GOSUB | Oct p. 44 reproduces a 6 September 1964 run using GOSUB. Oct pp. 41–42, 57 documents calls by line number | Working hypothesis for May Part II | B8 repeated calls and missing targets | May syntax, nesting and interactions with loops |
+| RETURN | The same September run uses RETURN. Oct pp. 41–42, 54, 57 documents resumption and illegal return | Working hypothesis for May Part II | B8 nesting behavior and unmatched RETURN | May semantics and nesting limits |
+| REM | Oct p. 57 documents free-form remarks. Dartmouth's indexed May fifth-powers listing reads PRINT where the alternate OCR reads PREM | Working hypothesis for May Part II | B9 remark has no runtime effect if verified | May availability |
+| Numbered STOP | Oct pp. 29–30, 57 documents an operandless stop. May pp. 16–20 describes the unnumbered DTSS terminal command | Likely post-May addition | B9 early termination if verified | May availability and date of introduction |
 | INPUT | May Part I and Oct pp. 56–57 inventories contain no INPUT | Exclude pending contemporary May evidence | B9 reject INPUT | Check recovered Part II |
 | String variables | May p. 5 scalar name rules and pp. 7–8 quoted PRINT labels. Oct pp. 8–11 likewise describes numeric variables | Permit labels in PRINT and reject string variables | B3 quoted labels, B9 reject string assignment | Check recovered Part II |
 
@@ -65,7 +65,7 @@ Historical output, diagnostics and runtime behavior are checked in later batches
 | LOG | May pp. 5, 13, 21, natural log and derived base-ten log | Use natural log | B6 LOG(1), nonpositive input and logarithm example | Exact diagnostic for nonpositive input |
 | SQR | May pp. 5, 21–22, root of magnitude and negative-discriminant example | Return root of magnitude | B6 SQR(-4) produces 2 | Whether May also warned, as Kurtz remembers |
 | ABS | May p. 5, magnitude | Use absolute value | B6 ABS(-4) produces 4 | |
-| INT | May p. 5 names it. Oct p. 39 gives INT(-7.8) = -7. Kurtz corroborates truncation | Truncation is the dated October comparison | B6/B9 positive and negative argument | May Part II confirmation |
+| INT | May p. 5 names it. The 6 September run reproduced on Oct p. 44 uses INT(X/Y). Oct p. 39 gives INT(-7.8) = -7, and Kurtz corroborates truncation | Truncation is the dated October comparison | B6/B9 positive and negative argument | May Part II confirmation of behavior |
 | RND | May p. 5 names it. Oct pp. 39–41 describes ignored argument and repeatable run sequence, with a September 6 terminal example. Kurtz corroborates dummy argument | Record repeatable per-run sequence as the later model. Any new PRNG sequence would be a host approximation | B6/B9 ignored argument, range and repeated runs | May argument syntax, endpoints, generator, seed and output sequence |
 | Array references and storage | May p. 5 establishes vectors and matrices. Oct pp. 36–38, 55–57 gives one/two subscripts, bounds inclusive from 0, defaults through 10 and 1500 aggregate elements | Establish May rules before choosing syntax or bounds | B7 ranks, bounds, READ/LET/PRINT and fresh state | May origin, dimension limits, default sizes and index conversion |
 
@@ -82,10 +82,21 @@ Historical output, diagnostics and runtime behavior are checked in later batches
 
 ## Edition comparison and remaining source work
 
-- October lists **15** statements (pp. 56–57). Relative to May’s ten
-  named statements, the five candidates are DIM, GOSUB, RETURN, REM and
-  numbered STOP. May says there are **14** overall. The October list and
-  Kurtz's count of 15 cannot identify which four the May draft meant.
+- **May Part II remains unverified.** The working hypothesis is **DIM,
+  GOSUB, RETURN and REM**. May counts 14 statements and explicitly defers
+  vectors and matrices to Part II, which supports DIM. The 6 September
+  run attests GOSUB and RETURN by that date. REM is the least directly
+  supported of the four. October counts 15 statements and documents
+  numbered STOP as a shorthand for a transfer to the final END. Numbered
+  STOP is the leading candidate for the later addition. The May passage
+  about typing STOP documents a DTSS terminal command. [September run,
+  printed p. 44](https://modal-cdn.com/BASIC_Oct64.pdf#page=50) ·
+  [October statement list](https://alandix.com/wp-content/uploads/2021/07/BASIC_Oct64.pdf#page=62)
+- The fifth-powers example's alternate OCR reading of PREM offers no
+  reliable May attestation of REM. Dartmouth's indexed transcription
+  reads PRINT. October Appendix C explicitly lists both REM and numbered
+  STOP. [May fifth-powers listing](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=7) ·
+  [October Appendix C, printed p. 57](https://alandix.com/wp-content/uploads/2021/07/BASIC_Oct64.pdf#page=63)
 - October documents digit-suffixed FOR variables (p. 56), packed
   semicolon PRINT (pp. 31–35), zero-based arrays (pp. 36–38) and a 300
   DATA-value limit (p. 55). May explicitly uses single-letter FOR
@@ -99,10 +110,14 @@ Historical output, diagnostics and runtime behavior are checked in later batches
   The available web screenshot response supplied image placeholders
   without inspectable pixels, so the compound comparisons and PRINT
   alignment remain open.
-- Continue with dated compiler listings or a May Part II held by an
-  archive. Confirm Part II against its title and date before adopting
-  exact syntax or limits. Track arrays in B7, subroutines in B8 and the
-  full operation and built-in inventory in B9.
+- The strongest archival lead is the Thomas E. Kurtz papers,
+  **MS-1144 Box 10**, which Rauner describes as his collection of BASIC
+  texts. The public description leaves the presence of Part II open.
+  The John G. Kemeny papers are **MS-988**. A dated May draft or early
+  compiler listing could establish exact syntax and limits. Track arrays
+  in B7, subroutines in B8 and the full operation and built-in inventory
+  in B9. [Rauner on Box 10](https://raunerlibrary.blogspot.com/2022_06_12_archive.html) ·
+  [Rauner collection identifiers](https://raunerlibrary.blogspot.com/2011/11/goto-line-1.html)
 
 [May 1964 facsimile](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf) ·
 [October 1964 manual](https://alandix.com/wp-content/uploads/2021/07/BASIC_Oct64.pdf) ·
