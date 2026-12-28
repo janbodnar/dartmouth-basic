@@ -48,6 +48,7 @@ func TestRun(t *testing.T) {
 		{"valid without suffix", []string{"run", path}, 0, " 1.\n", ""},
 		{"unit step sum", []string{"run", "../../testdata/original/sum.bas"}, 0, " 15.\n", ""},
 		{"step two sum", []string{"run", "../../testdata/original/sum-step2.bas"}, 0, " 9.\n", ""},
+		{"May logarithm example", []string{"run", "../../testdata/transcriptions/logarithms.bas"}, 0, "AVERAGE OF 100 LOGS\n 1.5797\n", ""},
 		{"invalid source", []string{"run", "../../testdata/invalid/end-before-print.bas"}, 1, "", "end-before-print.bas:2:1 (BASIC 20)"},
 		{"late syntax error", []string{"run", lateSyntax}, 1, "", "late-syntax.bas:2:10 (BASIC 20)"},
 		{"late runtime error", []string{"run", lateRuntime}, 1, " 1.\n", "late-runtime.bas:2:1 (BASIC 20): division by zero"},

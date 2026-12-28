@@ -84,7 +84,7 @@ func TestEvaluateFloat64(t *testing.T) {
 		{"5E-324", math.SmallestNonzeroFloat64},
 		{"0E-400", 0},
 	} {
-		got, err := evaluate(Number{Literal: test.literal}, nil)
+		got, err := (evaluator{}).evaluate(Number{Literal: test.literal})
 		if got != test.want || err != nil {
 			t.Errorf("evaluate(%q) = %g, %v, want %g", test.literal, got, err, test.want)
 		}

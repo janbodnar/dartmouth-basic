@@ -14,6 +14,7 @@ import (
 func Parse(filename string, source io.Reader) (*Program, error) {
 	reader := bufio.NewReader(source)
 	program := &Program{}
+	var calls []functionReference
 	seen := make(map[int]Position)
 	for physical := 1; ; physical++ {
 		line, readErr := reader.ReadString('\n')
@@ -46,6 +47,7 @@ func Parse(filename string, source io.Reader) (*Program, error) {
 			if err != nil {
 				return nil, err
 			}
+			calls = append(calls, parser.calls...)
 			seen[pos.Number] = pos
 			program.Lines = append(program.Lines, Line{Position: pos, Statement: statement})
 		}
@@ -74,6 +76,9 @@ func Parse(filename string, source io.Reader) (*Program, error) {
 	if err := program.collectData(); err != nil {
 		return nil, err
 	}
+	if err := program.resolveFunctions(calls); err != nil {
+		return nil, err
+	}
 	return program, nil
 }
 
@@ -81,6 +86,7 @@ type lineParser struct {
 	lexer    lexer
 	position Position
 	current  token
+	calls    []functionReference
 }
 
 func (p *lineParser) advance() {
@@ -129,6 +135,9 @@ func (p *lineParser) parseStatement() (Statement, error) {
 	case dataKeyword:
 		p.advance()
 		statement, err = p.parseData()
+	case defKeyword:
+		p.advance()
+		statement, err = p.parseDef()
 	case eol:
 		return nil, p.fail("expected a statement after instruction number")
 	default:
@@ -243,6 +252,9 @@ func (p *lineParser) parseOperand() (Expr, error) {
 		p.advance()
 		return Number{Literal: current.text}, nil
 	case identifier:
+		if isUserFunction(current.text) || mathFunctions[current.text] != nil || current.text == "RND" {
+			return p.parseCall()
+		}
 		name, err := p.parseName()
 		if err != nil {
 			return nil, err

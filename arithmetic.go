@@ -7,36 +7,45 @@ import (
 	"strings"
 )
 
-func evaluate(expr Expr, variables map[string]float64) (float64, error) {
+func parseNumber(literal string) (float64, error) {
+	value, err := strconv.ParseFloat(literal, 64)
+	if err != nil {
+		return 0, fmt.Errorf("numeric literal %s: %w", literal, err)
+	}
+	significand, _, _ := strings.Cut(literal, "E")
+	if value == 0 && strings.Trim(significand, "0.") != "" {
+		return 0, fmt.Errorf("numeric literal %s underflows to zero", literal)
+	}
+	return value, nil
+}
+
+func (state evaluator) evaluate(expr Expr) (float64, error) {
 	switch expr := expr.(type) {
 	case Number:
-		value, err := strconv.ParseFloat(expr.Literal, 64)
-		if err != nil {
-			return 0, fmt.Errorf("numeric literal %s: %w", expr.Literal, err)
-		}
-		significand, _, _ := strings.Cut(expr.Literal, "E")
-		if value == 0 && strings.Trim(significand, "0.") != "" {
-			return 0, fmt.Errorf("numeric literal %s underflows to zero", expr.Literal)
-		}
-		return value, nil
+		return parseNumber(expr.Literal)
 	case Variable:
-		return variables[expr.Name], nil
+		if state.parameter != "" && expr.Name == state.parameter {
+			return state.argument, nil
+		}
+		return state.variables[expr.Name], nil
 	case Unary:
-		value, err := evaluate(expr.Operand, variables)
+		value, err := state.evaluate(expr.Operand)
 		if expr.Operator == "-" {
 			value = -value
 		}
 		return value, err
 	case Binary:
-		left, err := evaluate(expr.Left, variables)
+		left, err := state.evaluate(expr.Left)
 		if err != nil {
 			return 0, err
 		}
-		right, err := evaluate(expr.Right, variables)
+		right, err := state.evaluate(expr.Right)
 		if err != nil {
 			return 0, err
 		}
 		return calculate(expr.Operator, left, right)
+	case Call:
+		return state.call(expr)
 	default:
 		return 0, fmt.Errorf("unsupported expression %T", expr)
 	}

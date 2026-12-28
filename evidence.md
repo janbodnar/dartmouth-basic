@@ -13,7 +13,8 @@ Batch 1's executable regression covers the two original source files.
 Batch 2 checks the parser and saved-file CLI, including source diagnostics.
 Batch 3 covers scalar execution and PRINT output. Batch 4 runs the
 summation fixtures through the CLI. Batch 5 checks READ order, the DATA
-limit and exhaustion. Batch 10 checks the full historical listings.
+limit and exhaustion. Batch 6 checks the math functions, DEF and the
+May logarithm listing. Batch 10 checks the full historical listings.
 
 ## Statements
 
@@ -25,7 +26,7 @@ limit and exhaustion. Batch 10 checks the full historical listings.
 | NEXT | May pp. 9–10, `NEXT N` | Pair lexically nested loops by counter before execution | B4 nesting, mismatches and branches | Historical effects of jumping across a loop |
 | GO TO | May pp. 11–12, 23, both `GOTO 160` and `GO TO 60` appear in the worked program | Accept both spellings and resolve targets before execution | B4 branch and missing target | Other spacing inside keywords |
 | IF … THEN | May pp. 11–12, 23, conditional transfer such as `IF Y > 0 THEN 150` | Resolve the destination line before execution | B4 six relations, both outcomes and missing target | Exact May inequality mark |
-| DEF | May p. 13, FNC with parameter Z and FNS using external P. P. 21 calls FNL before its textual definition | Register definitions before execution | B6 forward call, local parameter and external lookup | Whether the advice against reusing the formal elsewhere was enforced. P. 23's replacement definition has Z as formal and X in the body |
+| DEF | May p. 13, FNC with parameter Z and FNS using external P. P. 21 calls FNL before its textual definition | Register definitions before execution. Bind one local argument and look up other variables at call time | B6 forward call, local parameter and external lookup | Whether the advice against reusing the formal elsewhere was enforced. P. 23's replacement definition has Z as formal and X in the body |
 | READ | May pp. 13–15, consecutive READs and repeating a READ after a branch | Assign comma-separated scalar targets from a single cursor per run | B5 order, rewind on fresh run and exhaustion | Indexed targets are tracked in B7 |
 | DATA | May pp. 13–15, several comma-separated lists, maximum 200 numbers | Collect signed numeric literals in instruction order during validation | B5 split lines, 200 and 201 values | Exact per-line length limit |
 | END | May pp. 3, 19–20, last instruction required | Require one final END after sorting | B2 misplaced, duplicate and absent END | |
@@ -65,11 +66,11 @@ limit and exhaustion. Batch 10 checks the full historical listings.
 | TAN | May p. 5, radians | Use radian input | B6 TAN(π/4) | Historical handling near poles |
 | ATN | May p. 5, inverse tangent | Radian result | B6 ATN(1) | Historical rounding |
 | EXP | May p. 5, natural exponential | Use natural exponential | B6 EXP(0) and overflow | Historical overflow response |
-| LOG | May pp. 5, 13, 21, natural log and derived base-ten log | Use natural log | B6 LOG(1), nonpositive input and logarithm example | Exact diagnostic for nonpositive input |
+| LOG | May pp. 5, 13, 21, natural log and derived base-ten log | Use natural log and report a runtime error on nonpositive input | B6 LOG(1), nonpositive input and logarithm example | Exact May behavior for nonpositive input |
 | SQR | May pp. 5, 21–22, root of magnitude and negative-discriminant example | Return root of magnitude | B6 SQR(-4) produces 2 | Whether May also warned, as Kurtz remembers |
 | ABS | May p. 5, magnitude | Use absolute value | B6 ABS(-4) produces 4 | |
-| INT | May p. 5 names it. The 6 September run reproduced on Oct p. 44 uses INT(X/Y). Oct p. 39 gives INT(-7.8) = -7, and Kurtz corroborates truncation | Truncation is the dated October comparison | B6/B9 positive and negative argument | May Part II confirmation of behavior |
-| RND | May p. 5 names it. Oct pp. 39–41 describes ignored argument and repeatable run sequence, with a September 6 terminal example. Kurtz corroborates dummy argument | Record repeatable per-run sequence as the later model. Any new PRNG sequence would be a host approximation | B6/B9 ignored argument, range and repeated runs | May argument syntax, endpoints, generator, seed and output sequence |
+| INT | May p. 5 names it. The 6 September run reproduced on Oct p. 44 uses INT(X/Y). Oct p. 39 gives INT(-7.8) = -7, and Kurtz corroborates truncation | Truncate toward zero following the October manual | B6/B9 positive and negative argument | May Part II confirmation of behavior |
+| RND | May p. 5 names it. Oct pp. 39–41 describes ignored argument and repeatable run sequence, with a September 6 terminal example. Kurtz corroborates dummy argument | Require one dummy argument and use a repeatable PCG sequence in [0, 1) | B6/B9 ignored argument, range and repeated runs | May argument syntax, endpoints, generator, seed and output sequence |
 | Array references and storage | May p. 5 establishes vectors and matrices. Oct pp. 36–38, 55–57 gives one/two subscripts, bounds inclusive from 0, defaults through 10 and 1500 aggregate elements | Establish May rules before choosing syntax or bounds | B7 ranks, bounds, READ/LET/PRINT and fresh state | May origin, dimension limits, default sizes and index conversion |
 
 ## Linux files and streams
@@ -161,6 +162,31 @@ limit and exhaustion. Batch 10 checks the full historical listings.
   an `out of DATA` diagnostic on stderr. These statuses and diagnostics
   are Linux choices. [May exhaustion example](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=10)
   · [May quadratic listing](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=13)
+
+## Function choices
+
+- The May formulas use radians, a natural logarithm and the square root
+  of the argument's magnitude. Linux uses binary64 math, a runtime error
+  for nonpositive LOG arguments, and range errors when EXP overflows or
+  underflows to zero. SQR returns the root of the magnitude for a
+  negative argument. The October manual describes LOG of the magnitude.
+  [May formulas](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=5)
+  · [October formulas](https://www.bitsavers.org/pdf/dartmouth/dtss/196410_BASIC.pdf#page=17)
+- DEF accepts one scalar parameter and names FNA through FNZ. Calls
+  evaluate their argument in the caller's scope. The body sees its own
+  parameter and the current global values of other variables. Linux
+  reports duplicate definitions and undefined functions during source
+  validation and reports a runtime error on recursive calls.
+  [May DEF discussion](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=9)
+  · [Kurtz's notes](https://www.dartmouth.edu/basicfifty/commands.html)
+- The May manual names INT and RND and refers readers to Part II. The
+  October manual supplies the truncation rule, required dummy argument
+  and repeatable sequence for this implementation. RND skips evaluation
+  of the dummy expression and draws from a shared PCG stream with a
+  fixed seed for each run. Its exact sequence and half-open interval
+  are Linux choices. Batch 9 tracks confirmation of the May behavior.
+  [May formulas](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=5)
+  · [October INT and RND](https://www.bitsavers.org/pdf/dartmouth/dtss/196410_BASIC.pdf#page=45)
 
 ## Edition comparison and remaining source work
 

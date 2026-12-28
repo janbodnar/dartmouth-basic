@@ -109,17 +109,21 @@ for the CLI status and diagnostic choices.
 
 ## 6. Implement mathematical functions and DEF
 
-- [ ] Add SIN, COS, TAN, ATN, EXP, natural LOG, SQR and ABS. Test radians,
+- [x] Add SIN, COS, TAN, ATN, EXP, natural LOG, SQR and ABS. Test radians,
   domain errors and SQR of a negative argument. Compare a negative
   variable cubed with the product of three copies of that variable.
-- [ ] Collect DEF before execution. Test forward calls, function names,
+- [x] Collect DEF before execution. Test forward calls, function names,
   argument scope and references to other variables.
-- [ ] Check INT on negative inputs and the RND calling convention, range
+- [x] Check INT on negative inputs and the RND calling convention, range
   and sequence. Track unresolved behavior in batch 9.
 
 **Done when** the first worked example calls a later definition and
 prints `1.5797`. Independently check the mean of the base-ten logarithms
 of 1 through 100 against approximately 1.5797000365. Exclude timing text.
+
+Batch 6 is complete. The [May logarithm example](testdata/transcriptions/logarithms.bas)
+prints `1.5797`. The [evidence register](evidence.md#function-choices) records
+the INT and RND choices and the historical questions tracked in Batch 9.
 
 ## 7. Implement arrays and dimensions
 

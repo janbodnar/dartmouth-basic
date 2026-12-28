@@ -3,6 +3,7 @@ package basic
 import (
 	"fmt"
 	"io"
+	"math/rand/v2"
 )
 
 // RuntimeError reports the instruction at which execution or output failed.
@@ -19,9 +20,14 @@ func (err *RuntimeError) Unwrap() error {
 	return err.Err
 }
 
-// Run executes a parsed program with fresh variables, loops and a DATA cursor.
+// Run executes a parsed program with fresh execution state.
 func (program *Program) Run(output io.Writer) error {
-	variables := make(map[string]float64)
+	state := evaluator{
+		variables:   make(map[string]float64),
+		definitions: program.definitions,
+		random:      rand.New(rand.NewPCG(0, 0)),
+	}
+	variables := state.variables
 	var loops []loopState
 	dataCursor := 0
 	for pc := 0; pc < len(program.Lines); {
@@ -30,13 +36,13 @@ func (program *Program) Run(output io.Writer) error {
 		target := -1
 		switch statement := line.Statement.(type) {
 		case Let:
-			value, err := evaluate(statement.Value, variables)
+			value, err := state.evaluate(statement.Value)
 			if err != nil {
 				return &RuntimeError{line.Position, err}
 			}
 			variables[statement.Name] = value
 		case Print:
-			if err := executePrint(statement, variables, output); err != nil {
+			if err := executePrint(statement, state, output); err != nil {
 				return &RuntimeError{line.Position, err}
 			}
 		case Read:
@@ -52,12 +58,12 @@ func (program *Program) Run(output io.Writer) error {
 				variables[name] = program.data[dataCursor]
 				dataCursor++
 			}
-		case Data:
-			// Values were collected before execution.
+		case Data, Def:
+			// DATA values and function definitions were collected before execution.
 		case GoTo:
 			target = program.flow[pc].destination
 		case If:
-			taken, err := testCondition(statement, variables)
+			taken, err := testCondition(statement, state)
 			if err != nil {
 				return &RuntimeError{line.Position, err}
 			}
@@ -65,7 +71,7 @@ func (program *Program) Run(output io.Writer) error {
 				target = program.flow[pc].destination
 			}
 		case For:
-			start, loop, err := beginLoop(pc, statement, variables)
+			start, loop, err := beginLoop(pc, statement, state)
 			if err != nil {
 				return &RuntimeError{line.Position, err}
 			}
@@ -115,12 +121,12 @@ func (program *Program) Run(output io.Writer) error {
 	return fmt.Errorf("program ended without END")
 }
 
-func testCondition(statement If, variables map[string]float64) (bool, error) {
-	left, err := evaluate(statement.Left, variables)
+func testCondition(statement If, state evaluator) (bool, error) {
+	left, err := state.evaluate(statement.Left)
 	if err != nil {
 		return false, err
 	}
-	right, err := evaluate(statement.Right, variables)
+	right, err := state.evaluate(statement.Right)
 	if err != nil {
 		return false, err
 	}
@@ -147,18 +153,18 @@ type loopState struct {
 	limit, step float64
 }
 
-func beginLoop(opening int, statement For, variables map[string]float64) (float64, loopState, error) {
+func beginLoop(opening int, statement For, state evaluator) (float64, loopState, error) {
 	loop := loopState{opening: opening, step: 1}
-	start, err := evaluate(statement.Start, variables)
+	start, err := state.evaluate(statement.Start)
 	if err != nil {
 		return 0, loop, err
 	}
-	loop.limit, err = evaluate(statement.Limit, variables)
+	loop.limit, err = state.evaluate(statement.Limit)
 	if err != nil {
 		return 0, loop, err
 	}
 	if statement.Step != nil {
-		loop.step, err = evaluate(statement.Step, variables)
+		loop.step, err = state.evaluate(statement.Step)
 		if err != nil {
 			return 0, loop, err
 		}
@@ -176,7 +182,7 @@ func (loop loopState) includes(value float64) bool {
 	return value <= loop.limit
 }
 
-func executePrint(statement Print, variables map[string]float64, output io.Writer) error {
+func executePrint(statement Print, state evaluator, output io.Writer) error {
 	var layout printLayout
 	for i, field := range statement.Fields {
 		start := layout.position
@@ -185,7 +191,7 @@ func executePrint(statement Print, variables map[string]float64, output io.Write
 			layout.writeLabel(*field.Label)
 		}
 		if field.Value != nil {
-			value, err := evaluate(field.Value, variables)
+			value, err := state.evaluate(field.Value)
 			if err != nil {
 				return err
 			}

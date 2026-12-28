@@ -29,7 +29,7 @@ func (p *lineParser) parseData() (Statement, error) {
 		if p.current.kind != number {
 			return nil, p.fail("expected a numeric literal in DATA")
 		}
-		value, err := evaluate(Number{Literal: p.current.text}, nil)
+		value, err := parseNumber(p.current.text)
 		if err != nil {
 			return nil, p.fail(err.Error())
 		}

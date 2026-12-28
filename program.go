@@ -33,9 +33,10 @@ func (pos Position) String() string {
 
 // Program holds validated instructions in increasing BASIC number order.
 type Program struct {
-	Lines []Line
-	flow  []lineFlow
-	data  []float64
+	Lines       []Line
+	flow        []lineFlow
+	data        []float64
+	definitions map[string]Def
 }
 
 type Line struct {
@@ -92,6 +93,11 @@ type Data struct {
 	Values []float64
 }
 
+type Def struct {
+	Name, Parameter string
+	Body            Expr
+}
+
 func (Let) statement()   {}
 func (Print) statement() {}
 func (End) statement()   {}
@@ -101,6 +107,7 @@ func (For) statement()   {}
 func (Next) statement()  {}
 func (Read) statement()  {}
 func (Data) statement()  {}
+func (Def) statement()   {}
 
 type Expr interface {
 	expression()
@@ -125,7 +132,13 @@ type Binary struct {
 	Left, Right Expr
 }
 
+type Call struct {
+	Name     string
+	Argument Expr
+}
+
 func (Number) expression()   {}
 func (Variable) expression() {}
 func (Unary) expression()    {}
 func (Binary) expression()   {}
+func (Call) expression()     {}
