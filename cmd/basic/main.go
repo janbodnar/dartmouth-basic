@@ -13,12 +13,23 @@ import (
 func main() {
 	// Report a closed stdout pipe through the same path as other write errors.
 	signal.Ignore(syscall.SIGPIPE)
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+	os.Exit(runCLI(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
+}
+
+func runCLI(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	if len(args) == 1 && args[0] == "session" {
+		if err := runSession(stdin, stdout, stderr, "."); err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		return 0
+	}
+	return run(args, stdout, stderr)
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) != 2 || args[0] != "run" || args[1] == "" {
-		fmt.Fprintln(stderr, "usage: basic run FILE")
+		fmt.Fprintln(stderr, "usage: basic run FILE | basic session")
 		return 2
 	}
 

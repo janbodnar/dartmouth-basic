@@ -85,7 +85,7 @@ CLI and tests edition boundaries. Batch 10 checks the full historical listings.
 | Source validation | May pp. 19–20 gives compile-time diagnostics, including a program containing READ without DATA | Validate before execution and report the first source error. Include filename, physical line, one-based byte column and BASIC number where available | B2 CLI source errors. B3 late syntax error leaves stdout empty. B10 tests all five manual defects |
 | Streams | May pp. 16–23 shows program text and system messages on one terminal | Program output to stdout, diagnostics to stderr. Saved-file runs omit prompts, echoed source and timing text. Keep successful writes before a runtime failure | B3 streams, late failure and failed writes |
 | Completion | May p. 4 uses END, pp. 15, 19–20 show stops and errors | Status 0 for normal completion including DATA exhaustion between reads, 1 for source, execution or I/O errors, 2 for usage | B2/B3/B5 status table |
-| Interactive commands | May pp. 16–20 shows teletype RETURN, READY, editing, LIST, SAVE, RUN and STOP | B11 defines prompt and saved-name mapping, shares parser/runtime, and treats a bare number as deletion in editing | B11 scripted edit, save, run twice and recover from error |
+| Interactive commands | May pp. 16–20 shows teletype RETURN, READY, editing, LIST, SAVE, RUN and STOP | Use `basic session` for HELLO, TYPE or OLD, editing and execution. Map the user and problem numbers to a local BASIC file | B11 transcripts verify editing, save and reload, repeat runs, error recovery and STOP |
 
 ## Scalar runtime and PRINT choices
 
@@ -401,3 +401,56 @@ and its second uses `Z = 6`. The third READ stops on exhaustion.
 · [Comparison table, pp. 11–12](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=8)
 · [Terminal instructions, pp. 16–18](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=10)
 · [Worked output, pp. 21–23](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=13)
+
+## Batch 11 interactive session
+
+Start the editor with `basic session` in the directory where you want
+to keep saved programs. Type `HELLO` to begin or to switch to a new
+problem. The May exchange asks for the user number, problem number,
+system and whether to type a new program or retrieve a saved one. The
+p. 18 OLD example omits the system exchange. The Linux session accepts
+`OLD` at either the system or the type prompt. A missing saved program
+reports the file error and returns to `TYPE OR OLD--`. The user number
+is six decimal digits. The problem number is one to six visible ASCII
+characters with no spaces. Commands and problem numbers fold case.
+[May manual, pp. 16–18](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=10)
+
+For example, enter these lines after launching the editor. Each line is
+submitted with RETURN. The session supplies the prompts in between.
+
+```text
+HELLO
+446425
+M36-2
+BASIC
+TYPE
+30 END
+10 LET X = (7+8)/3
+20 PRINT X
+LIST
+SAVE
+RUN
+```
+
+| Input or event | Session behavior |
+| --- | --- |
+| RETURN | The May teletype submits a line on carriage return. Linux terminal Enter submits LF. Scripted input accepts LF or CRLF and submits only complete records. The terminal handles local echo and line editing. The May back-arrow and ALT MODE describe keyboard editing before submission. |
+| TYPE or OLD | A new buffer or a successful retrieval produces `READY.`, matching the May session display. |
+| Numbered line | Enter new numbers in any order. Reenter a number with a statement to replace it, or enter the number alone to delete it. Leading zeros are accepted within the five-digit limit and identify the same line. LIST and SAVE preserve the typed text of the retained lines. |
+| LIST | Print the buffer in increasing BASIC number order. The listing can include statements that will fail validation at RUN. |
+| SAVE | Store the current numbered source. The May system stored programs under the user and problem identifiers for later OLD retrieval. Linux writes `USER-PROBLEM.bas` in the current directory, with the six user digits, uppercase problem name and percent escapes for filename-sensitive characters such as slash and percent. For example, `446425` and `M36-2` map to `446425-M36-2.bas`. A successful SAVE atomically replaces the previous file. Files remain on disk until removed. |
+| RUN | Validate the entire buffer using the saved-file parser. A valid run prints the user number and problem name before the program records, then `TIME: N SECS.` and `READY.` on success. Linux reports elapsed wall time rounded to seconds. The manual describes computation time to the nearest second. Each RUN starts with fresh variables and DATA position. |
+| Source or execution error | Print the location and diagnostic to stderr. After a RUN error, return to `READY.` with the buffer available for corrections. Runtime errors preserve earlier program output. |
+| STOP during RUN | The May terminal command interrupts output after RETURN. Linux interrupts execution between BASIC instructions, preserves records already written and responds with `STOPPED` and `READY.`. The buffer stays available. |
+| STOP at a prompt or EOF | Linux uses an idle STOP to end the session. EOF closes input and lets submitted commands finish. Scripts that want to exit with STOP after a RUN can wait for its `READY.` first. |
+
+[May terminal commands and editing, pp. 16–20](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=10)
+
+The [session transcript tests](cmd/basic/session_test.go) enter lines out
+of order, recover from a malformed formula, replace and delete numbered
+lines, list and save the buffer, and run it twice. The test compares both
+program records byte for byte with `basic run 446425-M36-2.bas` and
+checks the saved file itself. Additional cases retrieve it with OLD,
+recover from a missing file, interrupt a live run with STOP, and exit
+from READY. The saved-file command prints only the program records and
+continues to report diagnostics on stderr.

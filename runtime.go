@@ -1,6 +1,7 @@
 package basic
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"math/rand/v2"
@@ -23,6 +24,12 @@ func (err *RuntimeError) Unwrap() error {
 
 // Run executes a parsed program with fresh execution state.
 func (program *Program) Run(output io.Writer) error {
+	return program.RunContext(context.Background(), output)
+}
+
+// RunContext executes with fresh state and checks for cancellation between
+// instructions. Output already written is preserved.
+func (program *Program) RunContext(ctx context.Context, output io.Writer) error {
 	state := evaluator{
 		variables:   make(map[string]float64),
 		arrays:      program.newArrays(),
@@ -34,6 +41,9 @@ func (program *Program) Run(output io.Writer) error {
 	var call subroutineCall
 	dataCursor := 0
 	for pc := 0; pc < len(program.Lines); {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		line := program.Lines[pc]
 		next := pc + 1
 		target := -1

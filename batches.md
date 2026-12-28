@@ -207,20 +207,23 @@ the overprinted inequality glyph remain open.
 
 ## 11. Add interactive editing and time-sharing commands
 
-- [ ] Use pages 16–20 to specify the session lifecycle, RETURN key,
+- [x] Use pages 16–20 to specify the session lifecycle, RETURN key,
   READY prompt, command syntax and historical terminal responses.
-- [ ] Add an interactive entry point sharing the saved-program parser
+- [x] Add an interactive entry point sharing the saved-program parser
   and runtime. Support entering, replacing and deleting numbered lines
   and listing them in numeric order. A bare number deletes a line.
-- [ ] Implement LIST, SAVE, RUN and STOP according to the verified
+- [x] Implement LIST, SAVE, RUN and STOP according to the verified
   session rules. Document how saved names map to Linux files.
-- [ ] Test a scripted session that enters a program, corrects a line,
+- [x] Test a scripted session that enters a program, corrects a line,
   deletes another, lists, saves and runs twice. Test recovery from an
   error and compare the saved file's CLI output with both session runs.
 
 **Done when** transcript tests verify prompts, editing, persistence,
 execution and session termination. Batch execution remains free of
 session prompts and echoes.
+
+Batch 11 is complete. See the [interactive session evidence](evidence.md#batch-11-interactive-session)
+for the command transcript, file mapping and Linux terminal behavior.
 
 ## 12. Audit coverage and release the interpreter
 

@@ -29,16 +29,11 @@ func Parse(filename string, source io.Reader) (*Program, error) {
 		start := lx.skipSpace(0)
 		if start < len(line) {
 			pos := Position{Filename: filename, Line: physical, Column: start + 1}
-			end := lx.skipDigits(start)
-			if end == start {
-				return nil, &SyntaxError{pos, "expected a BASIC instruction number"}
+			number, end, err := parseInstructionNumber(&lx, pos)
+			if err != nil {
+				return nil, err
 			}
-			digits := line[start:end]
-			pos.Number, _ = strconv.Atoi(digits)
-			if len(digits) > 5 || pos.Number == 0 {
-				pos.Number = 0
-				return nil, &SyntaxError{pos, fmt.Sprintf("BASIC instruction number %q must be 1 through 99999 in at most five digits", digits)}
-			}
+			pos.Number = number
 			if previous, exists := seen[pos.Number]; exists {
 				return nil, &SyntaxError{pos, fmt.Sprintf("duplicate instruction number (first used on physical line %d)", previous.Line)}
 			}
@@ -85,6 +80,22 @@ func Parse(filename string, source io.Reader) (*Program, error) {
 		return nil, err
 	}
 	return program, nil
+}
+
+func parseInstructionNumber(lx *lexer, pos Position) (number, end int, err error) {
+	start := pos.Column - 1
+	end = lx.skipDigits(start)
+	if end == start {
+		return 0, end, &SyntaxError{pos, "expected a BASIC instruction number"}
+	}
+	digits := lx.line[start:end]
+	if len(digits) <= 5 {
+		number, _ = strconv.Atoi(digits)
+	}
+	if number == 0 {
+		return 0, end, &SyntaxError{pos, fmt.Sprintf("BASIC instruction number %q must be 1 through 99999 in at most five digits", digits)}
+	}
+	return number, end, nil
 }
 
 type lineParser struct {
