@@ -7,6 +7,17 @@ import (
 	"testing"
 )
 
+func TestParseRemarkPreservesText(t *testing.T) {
+	const text = "\tDo not parse \" this: GO TO 700; café  "
+	program, err := Parse("remark.bas", strings.NewReader("20 END\r\n10 rEm"+text+"\r\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := program.Lines[0].Statement; got != (Rem{Text: text}) {
+		t.Errorf("statement = %#v, want REM with text %q", got, text)
+	}
+}
+
 func TestParseSortedProgram(t *testing.T) {
 	source := "\r\n\t99999 eNd\r\n00001\tlet x0 = (7 + 8)/3\r\n \t\r\n 20 print \" MiXeD ↑ \"x0, .5 e - 2, \"\""
 	program, err := Parse("order.bas", strings.NewReader(source))

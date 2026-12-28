@@ -31,6 +31,7 @@ const (
 	dataKeyword
 	defKeyword
 	dimKeyword
+	remKeyword
 	equal
 	relation
 	comma
@@ -105,6 +106,8 @@ func (lx *lexer) scan() token {
 			tok.kind = defKeyword
 		case "DIM":
 			tok.kind = dimKeyword
+		case "REM":
+			tok.kind = remKeyword
 		default:
 			tok.kind = identifier
 		}

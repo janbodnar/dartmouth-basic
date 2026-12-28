@@ -114,6 +114,11 @@ type ArrayDeclaration struct {
 	Bounds []int
 }
 
+// Rem holds the original text after the REM keyword.
+type Rem struct {
+	Text string
+}
+
 func (Let) statement()    {}
 func (Print) statement()  {}
 func (End) statement()    {}
@@ -127,6 +132,7 @@ func (Read) statement()   {}
 func (Data) statement()   {}
 func (Def) statement()    {}
 func (Dim) statement()    {}
+func (Rem) statement()    {}
 
 type Expr interface {
 	expression()

@@ -164,18 +164,26 @@ of the exact May Part II rules.
 
 ## 9. Complete the May language inventory
 
-- [ ] Account for all 14 operations by name and source. Reconcile the
+- [x] Account for all 14 operations by name and source. Reconcile the
   four Part II operations with the features implemented in batches 7–8.
-- [ ] Implement any remaining verified operations, including parsing,
+- [x] Implement any remaining verified operations, including parsing,
   validation, runtime behavior and positive and negative CLI tests.
 - [ ] Resolve INT and RND questions from batch 6. Test negative INT
   arguments and the documented RND syntax, range and sequence behavior.
-- [ ] Audit later-edition features separately. Exclude INPUT and string
+- [x] Audit later-edition features separately. Exclude INPUT and string
   variables unless contemporary evidence establishes them for May.
 
 **Done when** each May operation and built-in has a source, implementation
 and passing tests. Unidentified operations or unresolved required behavior
 keep this batch open.
+
+The [language inventory](evidence.md#may-inventory-and-later-editions)
+accounts for ten directly documented operations and four Part II
+candidates. REM follows the October specification. CLI tests exercise
+all 14 operations in the reconstructed inventory and check the exclusions.
+The October INT and RND behavior passes CLI tests. Batch 9 remains open
+for direct confirmation of the May Part II inventory and the May INT
+and RND details.
 
 ## 10. Verify historical compatibility
 

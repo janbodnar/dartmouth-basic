@@ -16,7 +16,8 @@ summation fixtures through the CLI. Batch 5 checks READ order, the DATA
 limit and exhaustion. Batch 6 checks the math functions, DEF and the
 May logarithm listing. Batch 7 checks DIM and indexed access against
 the October manual. Batch 8 checks calls, returns and loop interactions.
-Batch 10 checks the full historical listings.
+Batch 9 checks all 14 operations in the reconstructed inventory through the
+CLI and tests edition boundaries. Batch 10 checks the full historical listings.
 
 ## Statements
 
@@ -35,10 +36,10 @@ Batch 10 checks the full historical listings.
 | DIM | May p. 5 names vectors and matrices. Oct pp. 36–38, 57 gives DIM with one or two integer bounds | Implement October DIM with inclusive upper bounds and collect declarations before execution | B7 declared and implicit arrays | May keyword, grammar, index origin and defaults |
 | GOSUB | Oct p. 44 reproduces a 6 September 1964 run. Oct pp. 42–43, 57 document calls by line number and the single-call limit | Resolve numbered targets before execution. Allow one active call | B8 repeated calls, loop entry, missing targets and rejected nesting | May syntax, nesting and interactions with loops |
 | RETURN | The same September run uses RETURN. Oct pp. 42–43, 54, 57 document resumption and illegal return | Resume at the next instruction after GOSUB. Restore caller loops and diagnose an unmatched RETURN | B8 resume location, loop restoration, termination and fresh runs | May semantics and nesting limits |
-| REM | Oct p. 57 documents free-form remarks. Dartmouth's indexed May fifth-powers listing reads PRINT where the alternate OCR reads PREM | Working hypothesis for May Part II | B9 remark has no runtime effect if verified | May availability |
-| Numbered STOP | Oct pp. 29–30, 57 documents an operandless stop. May pp. 16–20 describes the unnumbered DTSS terminal command | Likely post-May addition | B9 early termination if verified | May availability and date of introduction |
-| INPUT | May Part I and Oct pp. 56–57 inventories contain no INPUT | Exclude pending contemporary May evidence | B9 reject INPUT | Check recovered Part II |
-| String variables | May p. 5 scalar name rules and pp. 7–8 quoted PRINT labels. Oct pp. 8–11 likewise describes numeric variables | Permit labels in PRINT and reject string variables | B3 quoted labels, B9 reject string assignment | Check recovered Part II |
+| REM | Oct pp. 43, 45, 57 documents free-form remarks and allows branches to them. Dartmouth's indexed May fifth-powers listing reads PRINT | Preserve the text after REM and execute the numbered line as a no-op | B9 remark text, branch to REM and fallthrough | May availability |
+| Numbered STOP | Oct pp. 45, 56–57 documents an operandless stop. May pp. 17–18 describes the unnumbered DTSS terminal command | Reject numbered STOP in the saved-program profile. Early completion uses a transfer to the final END | B9 reject numbered STOP and preserve terminal STOP as a session feature for B11 | May availability and date of introduction |
+| INPUT | May Part I and Oct pp. 56–57 inventories contain no INPUT. Kurtz identifies INPUT with a later version | Reject INPUT in saved programs | B9 CLI rejects INPUT before execution | Check recovered Part II |
+| String variables | May p. 5 scalar name rules and pp. 7–8 quoted PRINT labels. Oct pp. 8–11 likewise describes numeric variables | Permit labels in PRINT and reject string variables | B3 quoted labels, B9 CLI rejects string assignment | Check recovered Part II |
 
 ## Source, arithmetic and execution rules
 
@@ -241,28 +242,58 @@ Batch 10 checks the full historical listings.
   cursor remain shared. END terminates the whole run even with a
   pending call. Each run begins with no pending return.
 
-## Edition comparison and remaining source work
+## May inventory and later editions
 
-- **May Part II remains unverified.** The working hypothesis is **DIM,
-  GOSUB, RETURN and REM**. May counts 14 statements and explicitly defers
-  vectors and matrices to Part II, which supports DIM. The 6 September
-  run attests GOSUB and RETURN by that date. REM is the least directly
-  supported of the four. October counts 15 statements and documents
-  numbered STOP as a shorthand for a transfer to the final END. Numbered
-  STOP is the leading candidate for the later addition. The May passage
-  about typing STOP documents a DTSS terminal command. [September run,
-  printed p. 44](https://modal-cdn.com/BASIC_Oct64.pdf#page=50) ·
-  [October statement list](https://alandix.com/wp-content/uploads/2021/07/BASIC_Oct64.pdf#page=62)
-- The fifth-powers example's alternate OCR reading of PREM offers no
-  reliable May attestation of REM. Dartmouth's indexed transcription
-  reads PRINT. October Appendix C explicitly lists both REM and numbered
-  STOP. [May fifth-powers listing](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=7) ·
-  [October Appendix C, printed p. 57](https://alandix.com/wp-content/uploads/2021/07/BASIC_Oct64.pdf#page=63)
-- October documents digit-suffixed FOR variables (p. 56), packed
-  semicolon PRINT (pp. 31–35), zero-based arrays (pp. 36–38) and a 300
-  DATA-value limit (p. 55). May explicitly uses single-letter FOR
-  counters and a 200-value DATA limit. May packed output and the array
-  origin remain open.
+| Evidence | Operations |
+| --- | --- |
+| Ten named in surviving May Part I | LET, PRINT, FOR, NEXT, GO TO, IF … THEN, DEF, READ, DATA, END |
+| Four candidates for May Part II | DIM, GOSUB, RETURN, REM |
+| Additional operation in October's 15-operation inventory | Numbered STOP |
+
+- May states the total of 14 and refers four operations to Part II.
+  May's reference to vectors and matrices supports DIM, and a
+  6 September run establishes GOSUB and RETURN by that date. REM
+  is the remaining candidate after setting aside numbered STOP.
+  Dartmouth's indexed May fifth-powers listing reads PRINT. The
+  alternate OCR reading PREM gives no reliable date for REM.
+  [May statement count](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=4)
+  · [May formulas](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=5)
+  · [May fifth-powers listing](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=7)
+  · [September GCD run](https://modal-cdn.com/BASIC_Oct64.pdf#page=50)
+  · [October statement inventory](https://alandix.com/wp-content/uploads/2021/07/BASIC_Oct64.pdf#page=62)
+- The October manual documents REM as a numbered remark with no effect
+  on execution, including when a branch targets it. The CLI implements
+  this rule provisionally and preserves the full text after the keyword.
+  Part II remains the evidence gap for all four candidates.
+  [October REM examples](https://modal-cdn.com/BASIC_Oct64.pdf#page=51)
+- May describes typing STOP at the terminal to interrupt activity.
+  October gives numbered STOP as shorthand for jumping to the final
+  END. This makes numbered STOP the strongest candidate for the extra
+  October operation. The saved-program CLI rejects both numbered STOP
+  and terminal commands. B11 tracks the terminal command.
+  [May teletype commands](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=11)
+  · [October numbered STOP](https://modal-cdn.com/BASIC_Oct64.pdf#page=51)
+- INPUT and string variables stay outside the saved-program profile.
+  Kurtz identifies INPUT as a feature of a later version and
+  distinguishes quoted PRINT labels from string variables. The CLI
+  also rejects packed semicolon PRINT and digit-suffixed FOR counters.
+  The May 200-value DATA limit still applies. Zero-based array bounds
+  follow October provisionally as described above.
+  [Kurtz's notes](https://www.dartmouth.edu/basicfifty/commands.html)
+  · [October limits and statement forms](https://alandix.com/wp-content/uploads/2021/07/BASIC_Oct64.pdf#page=61)
+- The CLI checks negative INT, the required RND dummy argument, the
+  output range, successive draws and repeatability across runs.
+  The October manual and Kurtz support truncation toward zero and a
+  dummy argument. October also documents a repeatable sequence and
+  includes a September terminal example. The exact May rules and
+  original random generator remain open. Linux uses its documented
+  PCG sequence.
+  [October INT and RND](https://www.bitsavers.org/pdf/dartmouth/dtss/196410_BASIC.pdf#page=45)
+  · [September RND example](https://www.bitsavers.org/pdf/dartmouth/dtss/196410_BASIC.pdf#page=46)
+  · [Kurtz's notes](https://www.dartmouth.edu/basicfifty/commands.html)
+
+## Remaining source work
+
 - May's text identifies the exponent glyph as an upward arrow. October
   scan text sometimes extracts letter O as `(/)` or similar in keywords.
   Linux uses ordinary ASCII O in keywords. The indexed May text also

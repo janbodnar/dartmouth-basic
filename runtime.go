@@ -67,6 +67,8 @@ func (program *Program) Run(output io.Writer) error {
 			}
 		case Data, Def, Dim:
 			// Declarations were processed before execution.
+		case Rem:
+			// A remark is a numbered instruction with no runtime effect.
 		case GoTo:
 			target = program.flow[pc].destination
 		case GoSub:

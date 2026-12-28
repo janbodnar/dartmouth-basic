@@ -155,6 +155,9 @@ func (p *lineParser) parseStatement() (Statement, error) {
 	case dimKeyword:
 		p.advance()
 		statement, err = p.parseDim()
+	case remKeyword:
+		// The rest of the line is remark text, even if it looks like BASIC.
+		return Rem{Text: p.lexer.line[p.lexer.next:]}, nil
 	case eol:
 		return nil, p.fail("expected a statement after instruction number")
 	default:
