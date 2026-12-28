@@ -90,12 +90,12 @@ func (p *lineParser) parseFor() (Statement, error) {
 const noLoop = -1
 
 type lineFlow struct {
-	destination int // Branch target or the other statement of a FOR/NEXT pair.
+	destination int // Branch or call target, or the other statement of a FOR/NEXT pair.
 	enclosing   int // Innermost enclosing FOR, excluding the FOR line itself.
 }
 
-// resolveControlFlow runs after sorting, so both forward branches and loop
-// pairing use BASIC instruction order.
+// resolveControlFlow runs after sorting, so targets and loop pairing use BASIC
+// instruction order.
 func (program *Program) resolveControlFlow() error {
 	indices := make(map[int]int, len(program.Lines))
 	for index, line := range program.Lines {
@@ -111,6 +111,8 @@ func (program *Program) resolveControlFlow() error {
 		var target int
 		switch statement := line.Statement.(type) {
 		case GoTo:
+			target = statement.Target
+		case GoSub:
 			target = statement.Target
 		case If:
 			target = statement.Target

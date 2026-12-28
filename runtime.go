@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"math/rand/v2"
+	"slices"
 )
 
 // RuntimeError reports the instruction at which execution or output failed.
@@ -30,6 +31,7 @@ func (program *Program) Run(output io.Writer) error {
 	}
 	variables := state.variables
 	var loops []loopState
+	var call subroutineCall
 	dataCursor := 0
 	for pc := 0; pc < len(program.Lines); {
 		line := program.Lines[pc]
@@ -67,6 +69,18 @@ func (program *Program) Run(output io.Writer) error {
 			// Declarations were processed before execution.
 		case GoTo:
 			target = program.flow[pc].destination
+		case GoSub:
+			if call.resume != 0 {
+				return &RuntimeError{line.Position, fmt.Errorf("nested GOSUB exceeds the limit of one active call")}
+			}
+			call = subroutineCall{resume: next, loops: slices.Clone(loops)}
+			target = program.flow[pc].destination
+		case Return:
+			if call.resume == 0 {
+				return &RuntimeError{line.Position, fmt.Errorf("RETURN without an active GOSUB")}
+			}
+			next, loops = call.resume, call.loops
+			call = subroutineCall{}
 		case If:
 			taken, err := testCondition(statement, state)
 			if err != nil {
@@ -110,8 +124,8 @@ func (program *Program) Run(output io.Writer) error {
 			return &RuntimeError{line.Position, fmt.Errorf("unsupported statement %T", statement)}
 		}
 		if target >= 0 {
-			// A branch can leave active loops but cannot enter the body of
-			// a loop whose FOR has not run. Targeting a FOR restarts it.
+			// A branch or call can leave active loops but cannot enter the
+			// body of a loop whose FOR has not run. Targeting a FOR restarts it.
 			required := program.flow[target].enclosing
 			for len(loops) > 0 && loops[len(loops)-1].opening != required {
 				loops = loops[:len(loops)-1]
@@ -124,6 +138,11 @@ func (program *Program) Run(output io.Writer) error {
 		pc = next
 	}
 	return fmt.Errorf("program ended without END")
+}
+
+type subroutineCall struct {
+	resume int // Index after GOSUB, or zero when there is no pending RETURN.
+	loops  []loopState
 }
 
 func testCondition(statement If, state evaluator) (bool, error) {

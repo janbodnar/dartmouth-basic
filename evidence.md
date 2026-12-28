@@ -15,7 +15,8 @@ Batch 3 covers scalar execution and PRINT output. Batch 4 runs the
 summation fixtures through the CLI. Batch 5 checks READ order, the DATA
 limit and exhaustion. Batch 6 checks the math functions, DEF and the
 May logarithm listing. Batch 7 checks DIM and indexed access against
-the October manual. Batch 10 checks the full historical listings.
+the October manual. Batch 8 checks calls, returns and loop interactions.
+Batch 10 checks the full historical listings.
 
 ## Statements
 
@@ -32,8 +33,8 @@ the October manual. Batch 10 checks the full historical listings.
 | DATA | May pp. 13–15, several comma-separated lists, maximum 200 numbers | Collect signed numeric literals in instruction order during validation | B5 split lines, 200 and 201 values | Exact per-line length limit |
 | END | May pp. 3, 19–20, last instruction required | Require one final END after sorting | B2 misplaced, duplicate and absent END | |
 | DIM | May p. 5 names vectors and matrices. Oct pp. 36–38, 57 gives DIM with one or two integer bounds | Implement October DIM with inclusive upper bounds and collect declarations before execution | B7 declared and implicit arrays | May keyword, grammar, index origin and defaults |
-| GOSUB | Oct p. 44 reproduces a 6 September 1964 run using GOSUB. Oct pp. 41–42, 57 documents calls by line number | Working hypothesis for May Part II | B8 repeated calls and missing targets | May syntax, nesting and interactions with loops |
-| RETURN | The same September run uses RETURN. Oct pp. 41–42, 54, 57 documents resumption and illegal return | Working hypothesis for May Part II | B8 nesting behavior and unmatched RETURN | May semantics and nesting limits |
+| GOSUB | Oct p. 44 reproduces a 6 September 1964 run. Oct pp. 42–43, 57 document calls by line number and the single-call limit | Resolve numbered targets before execution. Allow one active call | B8 repeated calls, loop entry, missing targets and rejected nesting | May syntax, nesting and interactions with loops |
+| RETURN | The same September run uses RETURN. Oct pp. 42–43, 54, 57 document resumption and illegal return | Resume at the next instruction after GOSUB. Restore caller loops and diagnose an unmatched RETURN | B8 resume location, loop restoration, termination and fresh runs | May semantics and nesting limits |
 | REM | Oct p. 57 documents free-form remarks. Dartmouth's indexed May fifth-powers listing reads PRINT where the alternate OCR reads PREM | Working hypothesis for May Part II | B9 remark has no runtime effect if verified | May availability |
 | Numbered STOP | Oct pp. 29–30, 57 documents an operandless stop. May pp. 16–20 describes the unnumbered DTSS terminal command | Likely post-May addition | B9 early termination if verified | May availability and date of introduction |
 | INPUT | May Part I and Oct pp. 56–57 inventories contain no INPUT | Exclude pending contemporary May evidence | B9 reject INPUT | Check recovered Part II |
@@ -215,6 +216,30 @@ the October manual. Batch 10 checks the full historical listings.
   Each run starts with zero-filled arrays. READ assigns targets from
   left to right, so a later subscript can use a value read earlier in
   the same statement.
+
+## Subroutine choices
+
+- The surviving May draft refers four operations to Part II. The
+  October manual reproduces a 6 September DTSS run that calls a GCD
+  subroutine from two sites and returns to their respective successors.
+  The September run establishes use by that date. Exact May behavior
+  still needs a May source.
+  [May statement inventory](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=4)
+  · [6 September GCD run](https://modal-cdn.com/BASIC_Oct64.pdf#page=50)
+- GOSUB takes a line number. An undefined target is a source error.
+  RETURN takes no operand and resumes at the next instruction after
+  the call in numeric order. The October manual warns that nested
+  calls fail. Linux reports an attempted second active GOSUB and a
+  RETURN without a pending call as runtime errors at the failing
+  instruction. [October call and return](https://modal-cdn.com/BASIC_Oct64.pdf#page=48)
+  · [October nesting warning](https://www.bitsavers.org/pdf/dartmouth/dtss/196410_BASIC.pdf#page=49)
+  · [October illegal return](https://modal-cdn.com/BASIC_Oct64.pdf#page=60)
+- Linux applies the branch rule to subroutine entry. The destination
+  may be inside a loop whose FOR is active. A call saves the caller's
+  FOR/NEXT frames. A RETURN discards callee loop state and restores
+  those frames. Variables, including loop counter values, and the DATA
+  cursor remain shared. END terminates the whole run even with a
+  pending call. Each run begins with no pending return.
 
 ## Edition comparison and remaining source work
 

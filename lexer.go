@@ -19,6 +19,8 @@ const (
 	endKeyword
 	goKeyword
 	gotoKeyword
+	gosubKeyword
+	returnKeyword
 	ifKeyword
 	thenKeyword
 	forKeyword
@@ -79,6 +81,10 @@ func (lx *lexer) scan() token {
 			tok.kind = goKeyword
 		case "GOTO":
 			tok.kind = gotoKeyword
+		case "GOSUB":
+			tok.kind = gosubKeyword
+		case "RETURN":
+			tok.kind = returnKeyword
 		case "IF":
 			tok.kind = ifKeyword
 		case "THEN":

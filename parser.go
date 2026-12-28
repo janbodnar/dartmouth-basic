@@ -124,6 +124,14 @@ func (p *lineParser) parseStatement() (Statement, error) {
 		statement = End{}
 	case gotoKeyword, goKeyword:
 		statement, err = p.parseGoTo()
+	case gosubKeyword:
+		p.advance()
+		var target int
+		target, err = p.parseTarget()
+		statement = GoSub{Target: target}
+	case returnKeyword:
+		p.advance()
+		statement = Return{}
 	case ifKeyword:
 		p.advance()
 		statement, err = p.parseIf()

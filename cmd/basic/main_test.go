@@ -129,6 +129,33 @@ func TestRunArrays(t *testing.T) {
 	}
 }
 
+func TestRunSubroutines(t *testing.T) {
+	for _, test := range []struct {
+		name, source, out, diag string
+		code                    int
+	}{
+		{"resumes after call", "10 GOSUB 40\n20 PRINT X\n30 GOTO 60\n40 LET X=5\n50 RETURN\n60 END", " 5.\n", "", 0},
+		{"undefined call", "10 PRINT 1\n20 GOSUB 40\n30 END", "", "(BASIC 20): undefined destination BASIC 40", 1},
+		{"unmatched return", "10 PRINT 1\n20 RETURN\n30 END", " 1.\n", "(BASIC 20): RETURN without an active GOSUB", 1},
+		{"nested call", "10 PRINT 1\n20 GOSUB 30\n30 GOSUB 40\n40 RETURN\n50 END", " 1.\n", "(BASIC 30): nested GOSUB", 1},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "subroutine.bas")
+			if err := os.WriteFile(path, []byte(test.source), 0600); err != nil {
+				t.Fatal(err)
+			}
+			var stdout, stderr bytes.Buffer
+			code := run([]string{"run", path}, &stdout, &stderr)
+			if code != test.code || stdout.String() != test.out {
+				t.Errorf("status = %d, stdout = %q, want %d and %q", code, stdout.String(), test.code, test.out)
+			}
+			if got := stderr.String(); (test.diag == "" && got != "") || !strings.Contains(got, test.diag) {
+				t.Errorf("stderr = %q, want diagnostic %q", got, test.diag)
+			}
+		})
+	}
+}
+
 type failedOutput struct{}
 
 func (failedOutput) Write([]byte) (int, error) {

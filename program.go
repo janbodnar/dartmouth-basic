@@ -71,6 +71,12 @@ type GoTo struct {
 	Target int
 }
 
+type GoSub struct {
+	Target int
+}
+
+type Return struct{}
+
 type If struct {
 	Left, Right Expr
 	Relation    string
@@ -108,17 +114,19 @@ type ArrayDeclaration struct {
 	Bounds []int
 }
 
-func (Let) statement()   {}
-func (Print) statement() {}
-func (End) statement()   {}
-func (GoTo) statement()  {}
-func (If) statement()    {}
-func (For) statement()   {}
-func (Next) statement()  {}
-func (Read) statement()  {}
-func (Data) statement()  {}
-func (Def) statement()   {}
-func (Dim) statement()   {}
+func (Let) statement()    {}
+func (Print) statement()  {}
+func (End) statement()    {}
+func (GoTo) statement()   {}
+func (GoSub) statement()  {}
+func (Return) statement() {}
+func (If) statement()     {}
+func (For) statement()    {}
+func (Next) statement()   {}
+func (Read) statement()   {}
+func (Data) statement()   {}
+func (Def) statement()    {}
+func (Dim) statement()    {}
 
 type Expr interface {
 	expression()

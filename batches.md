@@ -147,15 +147,20 @@ the exact May Part II rules.
 
 - [ ] Verify call and return syntax, legal destinations, nesting rules
   and how subroutines interact with loops and program termination.
-- [ ] Resolve call targets and maintain return locations per run.
+- [x] Resolve call targets and maintain return locations per run.
   Exercise repeated calls from different sites and nested calls where
   permitted.
-- [ ] Test missing targets, returns without a call and any documented
+- [x] Test missing targets, returns without a call and any documented
   nesting limit. Verify that a failed run leaves no pending returns.
 
 **Done when** the May rules are established and tests verify the exact
 instruction resumed after each call and the documented failure cases.
 If evidence excludes subroutines, document and test that exclusion.
+
+The CLI implements the September–October 1964 call and return behavior,
+including the documented single active call. See the [subroutine evidence](evidence.md#subroutine-choices)
+for loop and termination choices. Batch 8 remains open for verification
+of the exact May Part II rules.
 
 ## 9. Complete the May language inventory
 
