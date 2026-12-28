@@ -13,7 +13,7 @@ the accompanying notes. Credit historical transcripts as “Dartmouth BASIC
 | [original/sum-step2.bas](original/sum-step2.bas) | Same program with `STEP 2` appended to line 20, following the May pp. 9–10 STEP example. | Accumulator after line 30: 1, 4, 9. One printed value, 9. |
 | [invalid/end-before-print.bas](invalid/end-before-print.bas) | Original negative case derived from the assignment example by swapping PRINT and END. May pp. 3, 19–20. | Source error at physical line 2, BASIC 20. Empty stdout and status 1 under the Linux contract. |
 
-The expected values above are numeric. Byte-level PRINT expectations
-belong to the output-formatting batch. Run the fixture integrity, parser
-and CLI tests with `go test ./...`. Batch 4 will execute both summation
-programs with the interpreter.
+Run the fixture integrity, parser, runtime and CLI tests with
+`go test ./...`. The assignment adaptation produces the Linux output
+`" 5.\n"`. Batch 4 will execute both summation programs with the
+interpreter.

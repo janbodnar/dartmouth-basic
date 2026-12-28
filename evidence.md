@@ -11,7 +11,8 @@ used on May 1 remains a separate historical question.
 Tests in the register are acceptance cases for the cited batches.
 Batch 1's executable regression covers the two original source files.
 Batch 2 checks the parser and saved-file CLI, including source diagnostics.
-Historical output and runtime behavior are checked in later batches.
+Batch 3 covers scalar execution and PRINT output. Batch 10 checks the full
+historical listings.
 
 ## Statements
 
@@ -42,15 +43,15 @@ Historical output and runtime behavior are checked in later batches.
 | Instruction numbers | May p. 3, 1–99999 and numbered examples | Sort by number and keep physical source locations. Accept leading zeros within a five-digit field | B2 mixed order, boundaries and overlong fields | Historical acceptance of leading zeros and overlong number fields |
 | Repeated instruction number | May pp. 16–20, terminal correction replaces a numbered line | Diagnose duplicates in saved files. Use replacement within interactive editing | B2 duplicate, B11 edit | Saved files are a Linux convention |
 | Whitespace and case | May pp. 3–5, 21, spacing in exponent notation and mixed case in listings | Support spaces and tabs between tokens and around the E marker and exponent sign. Fold ASCII case outside labels and match keywords as whole alphanumeric tokens | B2 E notation, keyword boundaries and preserved label spaces and case | Historical treatment of embedded spaces, keyword boundaries and terminal case repertoire |
-| Scalar names | May p. 5, `A`, `N5`, `X0` | One ASCII letter with an optional digit | B2 valid and invalid names | Initialization of unread variables |
+| Scalar names | May p. 5, `A`, `N5`, `X0` | One ASCII letter with an optional digit. Initialize scalar storage to zero for each run | B2 valid and invalid names. B3 repeated runs | Initialization of unread variables in May |
 | Numeric literals | May p. 5, 9-digit limit, decimal forms and E notation | Count significand digits during parsing and retain the decimal literal for evaluation | B2 decimals, digit limit, malformed and spaced E notation. B3 evaluation and runtime range | Exact exponent spelling and literal range |
-| Grouping and precedence | May pp. 5–6, arithmetic expressions and parentheses | Preserve grouping and the documented precedence tiers. Provisionally bind power above prefix signs and associate chained powers to the right | B2 parse tree structure. B3 evaluation | Historical sign versus power and chained powers |
-| Power | May p. 5, upward arrow denotes exponentiation of the magnitude | Use `^` as Linux spelling and accept UTF-8 `↑` | B3 compare a negative variable cubed with repeated multiplication | Zero to nonpositive powers and arithmetic diagnostics |
+| Grouping and precedence | May pp. 5–6, arithmetic expressions and parentheses | Preserve grouping and the documented precedence tiers. Retain the Batch 2 choice to bind power above prefix signs and associate chained powers to the right. Kurtz gives higher precedence to prefix signs and describes left association in his emulation note | B2 parse tree structure. B3 evaluation | Historical sign versus power and chained powers |
+| Power | May p. 5, upward arrow denotes exponentiation of the magnitude | Use `^` as Linux spelling and accept UTF-8 `↑`. Report a runtime error for zero to a nonpositive power | B3 compare a negative variable cubed with repeated multiplication and test zero powers | May zero to nonpositive powers and arithmetic diagnostics |
 | Comparisons | May pp. 11–12, 23, equality and strict comparisons visible in worked listings. Oct pp. 27–28, 50, six relations with special card equivalents | Use `=`, `<`, `>`, `<=`, `>=`, `<>` as proposed Linux spellings | B4 true and false for each | Visual check of May's compound symbols pending. Card equivalents are October comparisons |
-| Internal arithmetic | May p. 5 associates the nine-digit input limit with accuracy. Kurtz describes roughly 30 bits of precision and base-2 exponent bounds −256 to +255 | Provisional Go float64 approximation with explicit runtime errors for invalid or non-finite results | B3 rounding, range, division by zero and prior output | Exact May rounding, range and overflow/underflow response |
+| Internal arithmetic | May p. 5 associates the nine-digit input limit with accuracy. Kurtz describes roughly 30 bits of precision and base-2 exponent bounds −256 to +255 | Use Go float64 with runtime errors for division by zero, arithmetic outside the representable range and underflow to zero | B3 rounding, range, division by zero and prior output | Exact May rounding, range and overflow/underflow response |
 | PRINT labels | May pp. 7–8, 23, blank PRINT and adjacent label and expression | Support blank PRINT, quoted labels and demonstrated adjacency | B3 byte comparisons | Escaped quotes and allowed label glyphs |
-| PRINT columns | May pp. 7–8, multiple values separated by commas. Oct pp. 31–35 describes packed output | Preserve comma zones and require a field on each side of a comma. Hold semicolon support pending May evidence | B2 comma-separated fields and missing fields. B3 column offsets, wrapping and separators | Exact May zones, margins and trailing separators |
-| PRINT numeric fields | May pp. 7–8, 21–23, output such as `1.5797` and `.837585` | Use LF to end Linux records | B3 signs, padding, precision, exponent format and rounding edges | Byte alignment and formatting thresholds need scan checks |
+| PRINT columns | May pp. 7–8, multiple values separated by commas. Oct pp. 31–35 describes packed output | Use five 15-character zones provisionally. A label immediately followed by a number reserves at least two zones before a comma. Require a field on each side of a comma. Hold semicolon support pending May evidence | B2 comma-separated fields and missing fields. B3 column offsets, wrapping and separators | Exact May zones, margins and trailing separators |
+| PRINT numeric fields | May pp. 7–8, 21–23, output such as `1.5797` and `.837585` | Use a sign position and LF records. Apply the numeric rules below | B3 signs, padding, precision, exponent format and rounding edges | Exact May padding, scientific thresholds and spelling |
 | Loop traversal | May pp. 9–10, unit step, explicit STEP 2 and expression bounds. Oct pp. 12–13 is comparison evidence | Preserve the verified examples. Defer edge behavior to B4 | B4 bounds, nested loops, skipped loops, negative and zero step and final index | Entry tests, bound evaluation timing and index on exit |
 | DATA exhaustion | May p. 15, repeated READ stops when values run out. The quadratic listing on pp. 21–22 uses this for termination | Preserve output already produced. Defer choice of success versus error to B5 | B5 loop reads past last entry, B10 quadratic program | Exact May terminal wording and which exhaustion cases are errors |
 
@@ -81,6 +82,38 @@ Historical output and runtime behavior are checked in later batches.
 | Completion | May p. 3 uses END, pp. 15, 19–20 show stops and errors | Status 0 for normal completion, 1 for source, execution or I/O errors, 2 for usage. Classify DATA exhaustion in B5 | B2/B3/B5 status table |
 | Interactive commands | May pp. 16–20 shows teletype RETURN, READY, editing, LIST, SAVE, RUN and STOP | B11 defines prompt and saved-name mapping, shares parser/runtime, and treats a bare number as deletion in editing | B11 scripted edit, save, run twice and recover from error |
 
+## Scalar runtime and PRINT choices
+
+- The nine-digit rule counts decimal significand digits at parse time.
+  At execution, decimal literals are rounded to the nearest binary64 value.
+  Go floating-point operations use binary64 with 53 bits of precision.
+  Finite subnormal values are permitted down to approximately
+  `4.94E-324`. The largest finite magnitude is approximately `1.80E308`.
+  The interpreter reports non-finite results and nonzero magnitudes that
+  underflow to zero. A failed PRINT formula leaves earlier records intact
+  and emits none of that statement's output. A write failure can leave
+  part of the current output on the destination.
+- The May scan shows `.5`, `.866025` and `1.` in separate columns on p. 8.
+  On p. 22 a label followed immediately by a value uses about two columns
+  before the next comma-separated field. Exact whitespace is still open.
+  The Linux layout uses five 15-character zones, counts each UTF-8 rune
+  in a label as one position and pads to the next field with spaces.
+  Long labels wrap without truncation and numeric fields wrap intact.
+  PRINT ends with LF, with padding only between fields. A blank PRINT
+  emits one LF. [May facsimile, pp. 7–8](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=6)
+  · [May facsimile, pp. 21–22](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=13)
+  · [October column rules](https://www.bitsavers.org/pdf/dartmouth/dtss/196410_BASIC.pdf#page=37)
+- Numeric fields reserve a leading space for nonnegative values and a
+  minus sign for negative values. Both signed zeros display as ` 0.`.
+  Exact integers through nine digits print in full with a decimal point.
+  Other values round to six significant digits, using nearest rounding
+  with ties to even. Fractional trailing zeros are omitted. Use scientific
+  notation for rounded exponents below −1 or at least 6, with a fixed
+  decimal exception for small values that round-trip through six places
+  after the point. Scientific notation uses a space before uppercase `E`
+  and an unpadded decimal exponent, with a minus sign for negative exponents.
+  The October rules inform the digit and threshold choices. [October numeric rules](https://www.bitsavers.org/pdf/dartmouth/dtss/196410_BASIC.pdf#page=40)
+
 ## Edition comparison and remaining source work
 
 - **May Part II remains unverified.** The working hypothesis is **DIM,
@@ -108,9 +141,8 @@ Historical output and runtime behavior are checked in later batches.
   Linux uses ordinary ASCII O in keywords. The indexed May text also
   varies between caret and arrow in examples. Original glyphs and column
   positions should be recorded against page images in historical fixtures.
-  The available web screenshot response supplied image placeholders
-  without inspectable pixels, so the compound comparisons and PRINT
-  alignment remain open.
+  Batch 3 checked the rendered PRINT examples. Exact whitespace and the
+  compound comparison glyphs remain open.
 - The strongest archival lead is the Thomas E. Kurtz papers,
   **MS-1144 Box 10**, which Rauner describes as his collection of BASIC
   texts. The public description leaves the presence of Part II open.

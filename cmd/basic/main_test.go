@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -14,29 +15,57 @@ func TestRun(t *testing.T) {
 	if err := os.WriteFile(path, []byte("20 END\n10 PRINT 1"), 0600); err != nil {
 		t.Fatal(err)
 	}
+	lateSyntax := filepath.Join(dir, "late-syntax.bas")
+	if err := os.WriteFile(lateSyntax, []byte("10 PRINT 1\n20 PRINT *2\n30 END"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	lateRuntime := filepath.Join(dir, "late-runtime.bas")
+	if err := os.WriteFile(lateRuntime, []byte("10 PRINT 1\n20 LET A=1/0\n30 END"), 0600); err != nil {
+		t.Fatal(err)
+	}
 	for _, test := range []struct {
 		name string
 		args []string
 		code int
+		out  string
 		diag string
 	}{
-		{"no command", nil, 2, "usage: basic run FILE"},
-		{"wrong command", []string{"list", path}, 2, "usage: basic run FILE"},
-		{"missing operand", []string{"run"}, 2, "usage: basic run FILE"},
-		{"extra operand", []string{"run", path, "extra"}, 2, "usage: basic run FILE"},
-		{"missing file", []string{"run", filepath.Join(dir, "missing.bas")}, 1, "missing.bas"},
-		{"read failure", []string{"run", dir}, 1, "reading source"},
-		{"valid with suffix", []string{"run", "../../testdata/adaptations/assignment.bas"}, 0, ""},
-		{"valid without suffix", []string{"run", path}, 0, ""},
-		{"invalid source", []string{"run", "../../testdata/invalid/end-before-print.bas"}, 1, "end-before-print.bas:2:1 (BASIC 20)"},
+		{"no command", nil, 2, "", "usage: basic run FILE"},
+		{"wrong command", []string{"list", path}, 2, "", "usage: basic run FILE"},
+		{"missing operand", []string{"run"}, 2, "", "usage: basic run FILE"},
+		{"extra operand", []string{"run", path, "extra"}, 2, "", "usage: basic run FILE"},
+		{"missing file", []string{"run", filepath.Join(dir, "missing.bas")}, 1, "", "missing.bas"},
+		{"read failure", []string{"run", dir}, 1, "", "reading source"},
+		{"valid with suffix", []string{"run", "../../testdata/adaptations/assignment.bas"}, 0, " 5.\n", ""},
+		{"valid without suffix", []string{"run", path}, 0, " 1.\n", ""},
+		{"invalid source", []string{"run", "../../testdata/invalid/end-before-print.bas"}, 1, "", "end-before-print.bas:2:1 (BASIC 20)"},
+		{"late syntax error", []string{"run", lateSyntax}, 1, "", "late-syntax.bas:2:10 (BASIC 20)"},
+		{"late runtime error", []string{"run", lateRuntime}, 1, " 1.\n", "late-runtime.bas:2:1 (BASIC 20): division by zero"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			var stderr bytes.Buffer
-			code := run(test.args, &stderr)
+			var stdout, stderr bytes.Buffer
+			code := run(test.args, &stdout, &stderr)
 			got := stderr.String()
 			if code != test.code || (test.diag == "" && got != "") || !strings.Contains(got, test.diag) {
 				t.Errorf("run(%q) = %d, stderr %q; want %d with diagnostic %q", test.args, code, got, test.code, test.diag)
 			}
+			if stdout.String() != test.out {
+				t.Errorf("stdout = %q, want %q", stdout.String(), test.out)
+			}
 		})
 	}
+}
+
+func TestRunOutputError(t *testing.T) {
+	var stderr bytes.Buffer
+	code := run([]string{"run", "../../testdata/adaptations/assignment.bas"}, failedOutput{}, &stderr)
+	if code != 1 || !strings.Contains(stderr.String(), "(BASIC 20): writing PRINT output: unwritable") {
+		t.Errorf("run = %d, stderr %q, want status 1 and PRINT write diagnostic", code, stderr.String())
+	}
+}
+
+type failedOutput struct{}
+
+func (failedOutput) Write([]byte) (int, error) {
+	return 0, errors.New("unwritable")
 }

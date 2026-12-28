@@ -51,24 +51,28 @@ dependent batches.
 intended order in the program representation and diagnostics identify
 both the physical location and BASIC number where available.
 
-Batch 2 is complete. At this stage, `basic run FILE` returns status 0
-after successful source validation. Batch 3 adds execution and output.
+Batch 2 is complete. `basic run FILE` validates the full source before
+starting execution.
 
 ## 3. Execute scalar programs and format output
 
-- [ ] Create fresh execution state per run. Implement LET, PRINT and END.
+- [x] Create fresh execution state per run. Implement LET, PRINT and END.
   Keep arithmetic and teletype formatting independently testable.
-- [ ] Test the nine-digit literal limit, decimals, E notation, unary signs,
+- [x] Test the nine-digit literal limit, decimals, E notation, unary signs,
   precedence, grouping and magnitude-based powers. Document precision,
   rounding, range and arithmetic failures separately from literal limits.
-- [ ] Check quoted labels, formulas, commas, columns, wrapping, signs,
+- [x] Check quoted labels, formulas, commas, columns, wrapping, signs,
   significant digits and exponential notation against pages 7–8.
-- [ ] Send program output to stdout and diagnostics to stderr. Preserve
+- [x] Send program output to stdout and diagnostics to stderr. Preserve
   earlier output on runtime failure. Test failed writes and repeated runs.
 
 **Done when** the built CLI runs a straight-line calculation with status
 0, rejects a later syntax error before printing anything and returns 1
 on execution or I/O errors. Compare output bytes for settled formats.
+
+Batch 3 is complete. The [evidence register](evidence.md#scalar-runtime-and-print-choices)
+records the May scan comparisons and the provisional Linux formatting rules
+for the remaining alignment checks.
 
 ## 4. Add branches and loops — first runnable milestone
 

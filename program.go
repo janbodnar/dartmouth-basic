@@ -1,4 +1,4 @@
-// Package basic parses the saved-program form of Dartmouth BASIC.
+// Package basic parses and executes saved Dartmouth BASIC programs.
 package basic
 
 import "fmt"
@@ -20,12 +20,15 @@ type SyntaxError struct {
 }
 
 func (err *SyntaxError) Error() string {
-	pos := err.Position
+	return fmt.Sprintf("%s: %s", err.Position, err.Message)
+}
+
+func (pos Position) String() string {
 	location := fmt.Sprintf("%s:%d:%d", pos.Filename, pos.Line, pos.Column)
 	if pos.Number != 0 {
 		location += fmt.Sprintf(" (BASIC %d)", pos.Number)
 	}
-	return location + ": " + err.Message
+	return location
 }
 
 // Program holds validated instructions in increasing BASIC number order.

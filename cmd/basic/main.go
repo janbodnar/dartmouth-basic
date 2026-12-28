@@ -4,15 +4,19 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/janbodnar/dartmouth-basic"
 )
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stderr))
+	// Report a closed stdout pipe through the same path as other write errors.
+	signal.Ignore(syscall.SIGPIPE)
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
-func run(args []string, stderr io.Writer) int {
+func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) != 2 || args[0] != "run" || args[1] == "" {
 		fmt.Fprintln(stderr, "usage: basic run FILE")
 		return 2
@@ -24,9 +28,17 @@ func run(args []string, stderr io.Writer) int {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
-	defer file.Close()
-
-	if _, err := basic.Parse(filename, file); err != nil {
+	program, err := basic.Parse(filename, file)
+	closeErr := file.Close()
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	if closeErr != nil {
+		fmt.Fprintln(stderr, closeErr)
+		return 1
+	}
+	if err := program.Run(stdout); err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
