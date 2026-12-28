@@ -12,8 +12,8 @@ Tests in the register are acceptance cases for the cited batches.
 Batch 1's executable regression covers the two original source files.
 Batch 2 checks the parser and saved-file CLI, including source diagnostics.
 Batch 3 covers scalar execution and PRINT output. Batch 4 runs the
-summation fixtures through the CLI. Batch 10 checks the full historical
-listings.
+summation fixtures through the CLI. Batch 5 checks READ order, the DATA
+limit and exhaustion. Batch 10 checks the full historical listings.
 
 ## Statements
 
@@ -26,8 +26,8 @@ listings.
 | GO TO | May pp. 11–12, 23, both `GOTO 160` and `GO TO 60` appear in the worked program | Accept both spellings and resolve targets before execution | B4 branch and missing target | Other spacing inside keywords |
 | IF … THEN | May pp. 11–12, 23, conditional transfer such as `IF Y > 0 THEN 150` | Resolve the destination line before execution | B4 six relations, both outcomes and missing target | Exact May inequality mark |
 | DEF | May p. 13, FNC with parameter Z and FNS using external P. P. 21 calls FNL before its textual definition | Register definitions before execution | B6 forward call, local parameter and external lookup | Whether the advice against reusing the formal elsewhere was enforced. P. 23's replacement definition has Z as formal and X in the body |
-| READ | May pp. 13–15, consecutive READs and repeating a READ after a branch | Single cursor per run | B5 order, rewind on fresh run and exhaustion | Status and diagnostic on exhaustion |
-| DATA | May pp. 13–15, several comma-separated lists, maximum 200 numbers | Collect in instruction order during validation | B5 split lines, 200 and 201 values | Exact per-line length limit |
+| READ | May pp. 13–15, consecutive READs and repeating a READ after a branch | Assign comma-separated scalar targets from a single cursor per run | B5 order, rewind on fresh run and exhaustion | Indexed targets are tracked in B7 |
+| DATA | May pp. 13–15, several comma-separated lists, maximum 200 numbers | Collect signed numeric literals in instruction order during validation | B5 split lines, 200 and 201 values | Exact per-line length limit |
 | END | May pp. 3, 19–20, last instruction required | Require one final END after sorting | B2 misplaced, duplicate and absent END | |
 | DIM | May p. 5 names vectors and matrices. Oct pp. 36–38, 57 gives DIM with one or two integer bounds | Working hypothesis for May Part II | B7 declared and implicit arrays | May keyword, grammar, index origin and defaults |
 | GOSUB | Oct p. 44 reproduces a 6 September 1964 run using GOSUB. Oct pp. 41–42, 57 documents calls by line number | Working hypothesis for May Part II | B8 repeated calls and missing targets | May syntax, nesting and interactions with loops |
@@ -54,7 +54,7 @@ listings.
 | PRINT columns | May pp. 7–8, multiple values separated by commas. Oct pp. 31–35 describes packed output | Use five 15-character zones provisionally. A label immediately followed by a number reserves at least two zones before a comma. Require a field on each side of a comma. Hold semicolon support pending May evidence | B2 comma-separated fields and missing fields. B3 column offsets, wrapping and separators | Exact May zones, margins and trailing separators |
 | PRINT numeric fields | May pp. 7–8, 21–23, output such as `1.5797` and `.837585` | Use a sign position and LF records. Apply the numeric rules below | B3 signs, padding, precision, exponent format and rounding edges | Exact May padding, scientific thresholds and spelling |
 | Loop traversal | May pp. 9–10, unit step, explicit STEP 2 and expression bounds. Oct pp. 29–30 give negative STEP, entry tests and final indices | Apply the rules below | B4 bounds, nested loops, skipped loops, negative and zero step and final index | May descending loops, zero STEP, bound evaluation timing and final index |
-| DATA exhaustion | May p. 15, repeated READ stops when values run out. The quadratic listing on pp. 21–22 uses this for termination | Preserve output already produced. Defer choice of success versus error to B5 | B5 loop reads past last entry, B10 quadratic program | Exact May terminal wording and which exhaustion cases are errors |
+| DATA exhaustion | May p. 15, repeated READ stops when values run out. The quadratic listing on pp. 21–22 uses this for termination | Preserve earlier output. Use status 0 after a complete final READ and status 1 for missing DATA or a short READ | B5 exhaustion loop and CLI status tests, B10 quadratic program | Exact May terminal wording and which exhaustion cases are errors |
 
 ## Built-ins and arrays
 
@@ -80,7 +80,7 @@ listings.
 | File representation | May pp. 3, 16–20 uses numbered teletype lines | UTF-8 text with one instruction per nonblank line. Accept LF, CRLF and an optional final newline. Count physical blank lines in diagnostics. Preserve label contents without imposing a teletype width on source lines | B2 line endings, blank lines, long source line, file errors and source positions |
 | Source validation | May pp. 19–20 gives compile-time diagnostics | Validate the entire source before execution. Include filename, physical line, one-based byte column and BASIC number where available | B2 CLI source errors and parser rejects a late syntax error. B3 late syntax error leaves stdout empty |
 | Streams | May pp. 16–23 shows program text and system messages on one terminal | Program output to stdout, diagnostics to stderr. Saved-file runs omit prompts, echoed source and timing text. Keep successful writes before a runtime failure | B3 streams, late failure and failed writes |
-| Completion | May p. 3 uses END, pp. 15, 19–20 show stops and errors | Status 0 for normal completion, 1 for source, execution or I/O errors, 2 for usage. Classify DATA exhaustion in B5 | B2/B3/B5 status table |
+| Completion | May p. 3 uses END, pp. 15, 19–20 show stops and errors | Status 0 for normal completion including DATA exhaustion between reads, 1 for source, execution or I/O errors, 2 for usage | B2/B3/B5 status table |
 | Interactive commands | May pp. 16–20 shows teletype RETURN, READY, editing, LIST, SAVE, RUN and STOP | B11 defines prompt and saved-name mapping, shares parser/runtime, and treats a bare number as deletion in editing | B11 scripted edit, save, run twice and recover from error |
 
 ## Scalar runtime and PRINT choices
@@ -141,6 +141,26 @@ listings.
   Transferring into an inactive body or its NEXT is a runtime error.
   A branch within an active loop can target NEXT, as in the May p. 12
   sine search. [May branch into active NEXT](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=8)
+
+## READ and DATA choices
+
+- DATA contributes signed numeric literals in increasing BASIC instruction
+  order, including lines skipped by branches. The program-wide limit is
+  200 values. The DATA line that puts the total over 200 gets a source
+  diagnostic on stderr and status 1 before any program output. DATA literals
+  use the existing nine-digit significand limit and binary64 range checks.
+  [May READ and DATA discussion](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=9)
+- Each run starts at the first DATA value. READ fills its comma-separated
+  targets from left to right and can span DATA lines. Branches leave the
+  cursor at its current position. [May READ and DATA discussion](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=9)
+- The May examples use exhaustion to stop repeated reads. The Linux CLI
+  preserves all prior PRINT output. A READ begun after the final value
+  was consumed by a complete READ ends the program with status 0 and
+  empty stderr. A READ with no DATA in the program, or with some values
+  left but too few for its targets, returns status 1 with a location and
+  an `out of DATA` diagnostic on stderr. These statuses and diagnostics
+  are Linux choices. [May exhaustion example](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=10)
+  · [May quadratic listing](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=13)
 
 ## Edition comparison and remaining source work
 

@@ -19,10 +19,11 @@ func (err *RuntimeError) Unwrap() error {
 	return err.Err
 }
 
-// Run executes a parsed program with fresh scalar variables and loop state.
+// Run executes a parsed program with fresh variables, loops and a DATA cursor.
 func (program *Program) Run(output io.Writer) error {
 	variables := make(map[string]float64)
 	var loops []loopState
+	dataCursor := 0
 	for pc := 0; pc < len(program.Lines); {
 		line := program.Lines[pc]
 		next := pc + 1
@@ -38,6 +39,21 @@ func (program *Program) Run(output io.Writer) error {
 			if err := executePrint(statement, variables, output); err != nil {
 				return &RuntimeError{line.Position, err}
 			}
+		case Read:
+			remaining := len(program.data) - dataCursor
+			// A new READ after consuming all DATA ends a data-driven program.
+			if remaining == 0 && dataCursor > 0 {
+				return nil
+			}
+			if remaining < len(statement.Names) {
+				return &RuntimeError{line.Position, fmt.Errorf("out of DATA: READ needs %d values, %d available", len(statement.Names), remaining)}
+			}
+			for _, name := range statement.Names {
+				variables[name] = program.data[dataCursor]
+				dataCursor++
+			}
+		case Data:
+			// Values were collected before execution.
 		case GoTo:
 			target = program.flow[pc].destination
 		case If:

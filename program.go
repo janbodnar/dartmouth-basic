@@ -35,6 +35,7 @@ func (pos Position) String() string {
 type Program struct {
 	Lines []Line
 	flow  []lineFlow
+	data  []float64
 }
 
 type Line struct {
@@ -83,6 +84,14 @@ type Next struct {
 	Name string
 }
 
+type Read struct {
+	Names []string
+}
+
+type Data struct {
+	Values []float64
+}
+
 func (Let) statement()   {}
 func (Print) statement() {}
 func (End) statement()   {}
@@ -90,6 +99,8 @@ func (GoTo) statement()  {}
 func (If) statement()    {}
 func (For) statement()   {}
 func (Next) statement()  {}
+func (Read) statement()  {}
+func (Data) statement()  {}
 
 type Expr interface {
 	expression()

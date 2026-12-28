@@ -25,6 +25,8 @@ const (
 	toKeyword
 	stepKeyword
 	nextKeyword
+	readKeyword
+	dataKeyword
 	equal
 	relation
 	comma
@@ -87,6 +89,10 @@ func (lx *lexer) scan() token {
 			tok.kind = stepKeyword
 		case "NEXT":
 			tok.kind = nextKeyword
+		case "READ":
+			tok.kind = readKeyword
+		case "DATA":
+			tok.kind = dataKeyword
 		default:
 			tok.kind = identifier
 		}

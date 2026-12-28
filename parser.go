@@ -71,6 +71,9 @@ func Parse(filename string, source io.Reader) (*Program, error) {
 	if err := program.resolveControlFlow(); err != nil {
 		return nil, err
 	}
+	if err := program.collectData(); err != nil {
+		return nil, err
+	}
 	return program, nil
 }
 
@@ -120,6 +123,12 @@ func (p *lineParser) parseStatement() (Statement, error) {
 		var name string
 		name, err = p.parseCounter()
 		statement = Next{Name: name}
+	case readKeyword:
+		p.advance()
+		statement, err = p.parseRead()
+	case dataKeyword:
+		p.advance()
+		statement, err = p.parseData()
 	case eol:
 		return nil, p.fail("expected a statement after instruction number")
 	default:

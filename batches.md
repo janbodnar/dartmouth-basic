@@ -94,15 +94,18 @@ See the [control-flow evidence](evidence.md#branch-and-loop-choices).
 
 ## 5. Implement READ and DATA
 
-- [ ] Collect DATA values in instruction order before execution. Share
+- [x] Collect DATA values in instruction order before execution. Share
   one cursor across READ instructions and branches. Reset it on each run.
-- [ ] Test multiple DATA lines, reads spanning lines, exactly 200 values,
+- [x] Test multiple DATA lines, reads spanning lines, exactly 200 values,
   201 values and a loop that reads past the last value.
-- [ ] Document how the historical exhaustion report maps to CLI output,
+- [x] Document how the historical exhaustion report maps to CLI output,
   diagnostics and exit status.
 
 **Done when** tests verify consumption order across a branch, repeatable
 runs and the recorded behavior at the limit and on exhaustion.
+
+Batch 5 is complete. See the [READ and DATA evidence](evidence.md#read-and-data-choices)
+for the CLI status and diagnostic choices.
 
 ## 6. Implement mathematical functions and DEF
 

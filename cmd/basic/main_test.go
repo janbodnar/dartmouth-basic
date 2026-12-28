@@ -76,6 +76,32 @@ func TestRunOutputError(t *testing.T) {
 	}
 }
 
+func TestRunData(t *testing.T) {
+	for _, test := range []struct {
+		name, source, out, diag string
+		code                    int
+	}{
+		{"exhausted", "10 READ A\n20 PRINT A\n30 GO TO 10\n40 DATA 1\n50 END", " 1.\n", "", 0},
+		{"incomplete", "10 PRINT 1\n20 READ A,B\n30 DATA 2\n40 END", " 1.\n", "(BASIC 20): out of DATA", 1},
+		{"over limit", "10 PRINT 1\n20 DATA " + strings.Repeat("1,", 200) + "1\n30 END", "", "(BASIC 20): program exceeds the limit of 200 DATA values", 1},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "data.bas")
+			if err := os.WriteFile(path, []byte(test.source), 0600); err != nil {
+				t.Fatal(err)
+			}
+			var stdout, stderr bytes.Buffer
+			code := run([]string{"run", path}, &stdout, &stderr)
+			if code != test.code || stdout.String() != test.out {
+				t.Errorf("status = %d, stdout = %q, want %d and %q", code, stdout.String(), test.code, test.out)
+			}
+			if got := stderr.String(); (test.diag == "" && got != "") || !strings.Contains(got, test.diag) {
+				t.Errorf("stderr = %q, want diagnostic %q", got, test.diag)
+			}
+		})
+	}
+}
+
 type failedOutput struct{}
 
 func (failedOutput) Write([]byte) (int, error) {
