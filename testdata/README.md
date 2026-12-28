@@ -14,6 +14,6 @@ the accompanying notes. Credit historical transcripts as “Dartmouth BASIC
 | [invalid/end-before-print.bas](invalid/end-before-print.bas) | Original negative case derived from the assignment example by swapping PRINT and END. May pp. 3, 19–20. | Source error at physical line 2, BASIC 20. Empty stdout and status 1 under the Linux contract. |
 
 The expected values above are numeric. Byte-level PRINT expectations
-belong to the output-formatting batch. The fixture integrity regression
-runs with `GO111MODULE=off go test .` before the module exists. Batch 4 will
-execute both summation programs with the interpreter.
+belong to the output-formatting batch. Run the fixture integrity, parser
+and CLI tests with `go test ./...`. Batch 4 will execute both summation
+programs with the interpreter.

@@ -37,19 +37,22 @@ dependent batches.
 
 ## 2. Load and parse numbered programs
 
-- [ ] Initialize the Go module and implement the `basic run FILE` command
+- [x] Initialize the Go module and implement the `basic run FILE` command
   in `cmd/basic`. Report usage errors with status 2 and file errors with 1.
-- [ ] Read instruction numbers from 1 through 99999, preserve physical
+- [x] Read instruction numbers from 1 through 99999, preserve physical
   positions, sort numerically and require END as the last instruction.
-- [ ] Scan names, numbers, labels, keywords and operators. Parse formulas
+- [x] Scan names, numbers, labels, keywords and operators. Parse formulas
   and LET, PRINT and END into a program representation. Extend the parser
   with each later batch. Validate the entire source before execution.
-- [ ] Test whitespace, duplicate numbers, line limits, invalid names,
+- [x] Test whitespace, duplicate numbers, line limits, invalid names,
   malformed formulas and misplaced END against the recorded rules.
 
 **Done when** parser tests show that out-of-order lines appear in the
 intended order in the program representation and diagnostics identify
 both the physical location and BASIC number where available.
+
+Batch 2 is complete. At this stage, `basic run FILE` returns status 0
+after successful source validation. Batch 3 adds execution and output.
 
 ## 3. Execute scalar programs and format output
 

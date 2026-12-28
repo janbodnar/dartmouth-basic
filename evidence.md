@@ -10,14 +10,15 @@ used on May 1 remains a separate historical question.
 
 Tests in the register are acceptance cases for the cited batches.
 Batch 1's executable regression covers the two original source files.
-Historical output, diagnostics and runtime behavior are checked in later batches.
+Batch 2 checks the parser and saved-file CLI, including source diagnostics.
+Historical output and runtime behavior are checked in later batches.
 
 ## Statements
 
 | Rule | Edition, printed page and example | Host decision | Test | Open question |
 | --- | --- | --- | --- | --- |
 | LET | May pp. 3–6, assignment of `(7+8)/3` | Require LET for assignment | B2–3 assignment example yields 5 | |
-| PRINT | May pp. 7–8, 21–23, numeric columns, blank PRINT and label followed by an expression | Preserve these forms | B3, B10 compare records | Exact format below |
+| PRINT | May pp. 7–8, 21–23, numeric columns, blank PRINT and label followed by an expression | Preserve these forms | B2 parse blank PRINT, labels, expressions and comma-separated fields. B3 and B10 compare records | Exact format below |
 | FOR | May pp. 9–10, fifth powers and STEP 2. Counter is one letter and bounds can be formulas | Require a letter for May FOR | B4 both sums and formula bounds | Loop details below |
 | NEXT | May pp. 9–10, `NEXT N` | Require the matching counter | B4 nesting and mismatches | Effects of jumping across a loop |
 | GO TO | May pp. 11–12, 23, both `GOTO 160` and `GO TO 60` appear in the worked program | Accept both spellings and resolve targets before execution | B4 branch and missing target | Other spacing inside keywords |
@@ -38,17 +39,17 @@ Historical output, diagnostics and runtime behavior are checked in later batches
 
 | Rule | Edition, printed page and example | Host decision | Test | Open question |
 | --- | --- | --- | --- | --- |
-| Instruction numbers | May p. 3, 1–99999 and numbered examples | Sort by number, keep physical source locations | B2 mixed order and boundaries | Leading zeros and overlong number fields |
+| Instruction numbers | May p. 3, 1–99999 and numbered examples | Sort by number and keep physical source locations. Accept leading zeros within a five-digit field | B2 mixed order, boundaries and overlong fields | Historical acceptance of leading zeros and overlong number fields |
 | Repeated instruction number | May pp. 16–20, terminal correction replaces a numbered line | Diagnose duplicates in saved files. Use replacement within interactive editing | B2 duplicate, B11 edit | Saved files are a Linux convention |
-| Whitespace and case | May pp. 3–5, 21, spacing in exponent notation and mixed case in listings | Support documented spaces and ASCII case folding outside quoted labels. Use spaces and tabs as host whitespace | B2 E notation and preserved label spaces | Treatment of other embedded spaces, keyword boundaries and original terminal case repertoire |
+| Whitespace and case | May pp. 3–5, 21, spacing in exponent notation and mixed case in listings | Support spaces and tabs between tokens and around the E marker and exponent sign. Fold ASCII case outside labels and match keywords as whole alphanumeric tokens | B2 E notation, keyword boundaries and preserved label spaces and case | Historical treatment of embedded spaces, keyword boundaries and terminal case repertoire |
 | Scalar names | May p. 5, `A`, `N5`, `X0` | One ASCII letter with an optional digit | B2 valid and invalid names | Initialization of unread variables |
-| Numeric literals | May p. 5, 9-digit limit, decimal forms and E notation | Count significand digits independently of runtime precision | B3 `.123456789`, tenth digit, `5.E3`, spaced E and signed exponent | Exact exponent spelling and literal range |
-| Grouping and precedence | May pp. 5–6, arithmetic expressions and parentheses | Preserve grouping and the documented precedence tiers | B3 mixed operators and parentheses | Sign versus power and chained powers |
+| Numeric literals | May p. 5, 9-digit limit, decimal forms and E notation | Count significand digits during parsing and retain the decimal literal for evaluation | B2 decimals, digit limit, malformed and spaced E notation. B3 evaluation and runtime range | Exact exponent spelling and literal range |
+| Grouping and precedence | May pp. 5–6, arithmetic expressions and parentheses | Preserve grouping and the documented precedence tiers. Provisionally bind power above prefix signs and associate chained powers to the right | B2 parse tree structure. B3 evaluation | Historical sign versus power and chained powers |
 | Power | May p. 5, upward arrow denotes exponentiation of the magnitude | Use `^` as Linux spelling and accept UTF-8 `↑` | B3 compare a negative variable cubed with repeated multiplication | Zero to nonpositive powers and arithmetic diagnostics |
 | Comparisons | May pp. 11–12, 23, equality and strict comparisons visible in worked listings. Oct pp. 27–28, 50, six relations with special card equivalents | Use `=`, `<`, `>`, `<=`, `>=`, `<>` as proposed Linux spellings | B4 true and false for each | Visual check of May's compound symbols pending. Card equivalents are October comparisons |
 | Internal arithmetic | May p. 5 associates the nine-digit input limit with accuracy. Kurtz describes roughly 30 bits of precision and base-2 exponent bounds −256 to +255 | Provisional Go float64 approximation with explicit runtime errors for invalid or non-finite results | B3 rounding, range, division by zero and prior output | Exact May rounding, range and overflow/underflow response |
 | PRINT labels | May pp. 7–8, 23, blank PRINT and adjacent label and expression | Support blank PRINT, quoted labels and demonstrated adjacency | B3 byte comparisons | Escaped quotes and allowed label glyphs |
-| PRINT columns | May pp. 7–8, multiple values separated by commas. Oct pp. 31–35 describes packed output | Preserve comma zones. Hold semicolon support pending May evidence | B3 column offsets, wrapping and separators | Exact May zones, margins and trailing separators |
+| PRINT columns | May pp. 7–8, multiple values separated by commas. Oct pp. 31–35 describes packed output | Preserve comma zones and require a field on each side of a comma. Hold semicolon support pending May evidence | B2 comma-separated fields and missing fields. B3 column offsets, wrapping and separators | Exact May zones, margins and trailing separators |
 | PRINT numeric fields | May pp. 7–8, 21–23, output such as `1.5797` and `.837585` | Use LF to end Linux records | B3 signs, padding, precision, exponent format and rounding edges | Byte alignment and formatting thresholds need scan checks |
 | Loop traversal | May pp. 9–10, unit step, explicit STEP 2 and expression bounds. Oct pp. 12–13 is comparison evidence | Preserve the verified examples. Defer edge behavior to B4 | B4 bounds, nested loops, skipped loops, negative and zero step and final index | Entry tests, bound evaluation timing and index on exit |
 | DATA exhaustion | May p. 15, repeated READ stops when values run out. The quadratic listing on pp. 21–22 uses this for termination | Preserve output already produced. Defer choice of success versus error to B5 | B5 loop reads past last entry, B10 quadratic program | Exact May terminal wording and which exhaustion cases are errors |
@@ -74,8 +75,8 @@ Historical output, diagnostics and runtime behavior are checked in later batches
 | Rule | Historical reference | Linux contract | Test |
 | --- | --- | --- | --- |
 | Invocation | May pp. 16–20 uses terminal RUN | `basic run FILE` with exactly one file operand, status 2 for usage errors. The `.bas` suffix is conventional | B2 usage and files with or without suffix |
-| File representation | May pp. 3, 16–20 uses numbered teletype lines | UTF-8 text with one instruction per nonblank line. Accept LF, CRLF and an optional final newline. Count physical blank lines in diagnostics. Preserve label contents | B2 line endings, blank lines, file errors and source positions |
-| Source validation | May pp. 19–20 gives compile-time diagnostics | Validate the entire source before execution. Include filename, physical line and BASIC number where available | B2/B3 late syntax error leaves stdout empty |
+| File representation | May pp. 3, 16–20 uses numbered teletype lines | UTF-8 text with one instruction per nonblank line. Accept LF, CRLF and an optional final newline. Count physical blank lines in diagnostics. Preserve label contents without imposing a teletype width on source lines | B2 line endings, blank lines, long source line, file errors and source positions |
+| Source validation | May pp. 19–20 gives compile-time diagnostics | Validate the entire source before execution. Include filename, physical line, one-based byte column and BASIC number where available | B2 CLI source errors and parser rejects a late syntax error. B3 late syntax error leaves stdout empty |
 | Streams | May pp. 16–23 shows program text and system messages on one terminal | Program output to stdout, diagnostics to stderr. Saved-file runs omit prompts, echoed source and timing text. Keep successful writes before a runtime failure | B3 streams, late failure and failed writes |
 | Completion | May p. 3 uses END, pp. 15, 19–20 show stops and errors | Status 0 for normal completion, 1 for source, execution or I/O errors, 2 for usage. Classify DATA exhaustion in B5 | B2/B3/B5 status table |
 | Interactive commands | May pp. 16–20 shows teletype RETURN, READY, editing, LIST, SAVE, RUN and STOP | B11 defines prompt and saved-name mapping, shares parser/runtime, and treats a bare number as deletion in editing | B11 scripted edit, save, run twice and recover from error |
