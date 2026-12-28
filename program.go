@@ -37,6 +37,7 @@ type Program struct {
 	flow        []lineFlow
 	data        []float64
 	definitions map[string]Def
+	arrayBounds map[string][]int
 }
 
 type Line struct {
@@ -49,8 +50,8 @@ type Statement interface {
 }
 
 type Let struct {
-	Name  string
-	Value Expr
+	Target Variable
+	Value  Expr
 }
 
 // Print holds comma-separated fields. A field can start with a quoted label,
@@ -86,7 +87,7 @@ type Next struct {
 }
 
 type Read struct {
-	Names []string
+	Targets []Variable
 }
 
 type Data struct {
@@ -96,6 +97,15 @@ type Data struct {
 type Def struct {
 	Name, Parameter string
 	Body            Expr
+}
+
+type Dim struct {
+	Declarations []ArrayDeclaration
+}
+
+type ArrayDeclaration struct {
+	Name   string
+	Bounds []int
 }
 
 func (Let) statement()   {}
@@ -108,6 +118,7 @@ func (Next) statement()  {}
 func (Read) statement()  {}
 func (Data) statement()  {}
 func (Def) statement()   {}
+func (Dim) statement()   {}
 
 type Expr interface {
 	expression()
@@ -119,7 +130,8 @@ type Number struct {
 }
 
 type Variable struct {
-	Name string
+	Name       string
+	Subscripts []Expr
 }
 
 type Unary struct {

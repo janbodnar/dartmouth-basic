@@ -18,7 +18,7 @@ func TestParseSortedProgram(t *testing.T) {
 	want := []Line{
 		{
 			Position: Position{"order.bas", 3, 1, 1},
-			Statement: Let{"X0", Binary{"/",
+			Statement: Let{Variable{Name: "X0"}, Binary{"/",
 				Binary{"+", Number{"7"}, Number{"8"}},
 				Number{"3"},
 			}},
@@ -26,7 +26,7 @@ func TestParseSortedProgram(t *testing.T) {
 		{
 			Position: Position{"order.bas", 5, 2, 20},
 			Statement: Print{Fields: []PrintField{
-				{Label: &label, Value: Variable{"X0"}},
+				{Label: &label, Value: Variable{Name: "X0"}},
 				{Value: Number{".5E-2"}},
 				{Label: &empty},
 			}},
@@ -44,10 +44,10 @@ func TestParseFormulaPrecedence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := Let{"A", Binary{"-",
+	want := Let{Variable{Name: "A"}, Binary{"-",
 		Binary{"+",
 			Unary{"-", Binary{"^", Number{"2"}, Binary{"^", Number{"3"}, Number{"2"}}}},
-			Binary{"*", Number{"5.E3"}, Unary{"+", Variable{"N5"}}},
+			Binary{"*", Number{"5.E3"}, Unary{"+", Variable{Name: "N5"}}},
 		},
 		Binary{"/", Binary{"/", Number{"4"}, Number{"2"}}, Number{"2"}},
 	}}

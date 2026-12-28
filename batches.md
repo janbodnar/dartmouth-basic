@@ -129,14 +129,19 @@ the INT and RND choices and the historical questions tracked in Batch 9.
 
 - [ ] Verify the May syntax for declarations and indexed references,
   index origin, permitted ranks, default dimensions and limits.
-- [ ] Add parsing, storage and indexed reads and writes for the verified
+- [x] Add parsing, storage and indexed reads and writes for the documented
   forms. Test use in expressions, LET, READ and PRINT where supported.
-- [ ] Test boundary indices, invalid dimensions, independent elements,
+- [x] Test boundary indices, invalid dimensions, independent elements,
   out-of-range access and fresh storage on a second run.
 
 **Done when** the May rules are established and supported array programs
 and invalid cases pass through the CLI. If evidence excludes arrays,
 record the source and test rejection of the excluded syntax.
+
+The CLI supports and tests the array rules documented in October 1964.
+The [array evidence](evidence.md#array-choices) records the dated example
+and implementation choices. Batch 7 remains open for verification of
+the exact May Part II rules.
 
 ## 8. Implement subroutine calls and returns
 

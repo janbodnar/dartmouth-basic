@@ -24,6 +24,7 @@ func (err *RuntimeError) Unwrap() error {
 func (program *Program) Run(output io.Writer) error {
 	state := evaluator{
 		variables:   make(map[string]float64),
+		arrays:      program.newArrays(),
 		definitions: program.definitions,
 		random:      rand.New(rand.NewPCG(0, 0)),
 	}
@@ -40,7 +41,9 @@ func (program *Program) Run(output io.Writer) error {
 			if err != nil {
 				return &RuntimeError{line.Position, err}
 			}
-			variables[statement.Name] = value
+			if err := state.assign(statement.Target, value); err != nil {
+				return &RuntimeError{line.Position, err}
+			}
 		case Print:
 			if err := executePrint(statement, state, output); err != nil {
 				return &RuntimeError{line.Position, err}
@@ -51,15 +54,17 @@ func (program *Program) Run(output io.Writer) error {
 			if remaining == 0 && dataCursor > 0 {
 				return nil
 			}
-			if remaining < len(statement.Names) {
-				return &RuntimeError{line.Position, fmt.Errorf("out of DATA: READ needs %d values, %d available", len(statement.Names), remaining)}
+			if remaining < len(statement.Targets) {
+				return &RuntimeError{line.Position, fmt.Errorf("out of DATA: READ needs %d values, %d available", len(statement.Targets), remaining)}
 			}
-			for _, name := range statement.Names {
-				variables[name] = program.data[dataCursor]
+			for _, target := range statement.Targets {
+				if err := state.assign(target, program.data[dataCursor]); err != nil {
+					return &RuntimeError{line.Position, err}
+				}
 				dataCursor++
 			}
-		case Data, Def:
-			// DATA values and function definitions were collected before execution.
+		case Data, Def, Dim:
+			// Declarations were processed before execution.
 		case GoTo:
 			target = program.flow[pc].destination
 		case If:

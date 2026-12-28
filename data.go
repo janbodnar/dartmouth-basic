@@ -7,11 +7,11 @@ const maxDataValues = 200
 func (p *lineParser) parseRead() (Statement, error) {
 	var statement Read
 	for {
-		name, err := p.parseName()
+		target, err := p.parseVariable()
 		if err != nil {
 			return nil, err
 		}
-		statement.Names = append(statement.Names, name)
+		statement.Targets = append(statement.Targets, target)
 		if p.current.kind != comma {
 			return statement, nil
 		}

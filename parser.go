@@ -15,6 +15,7 @@ func Parse(filename string, source io.Reader) (*Program, error) {
 	reader := bufio.NewReader(source)
 	program := &Program{}
 	var calls []functionReference
+	var arrays []arrayReference
 	seen := make(map[int]Position)
 	for physical := 1; ; physical++ {
 		line, readErr := reader.ReadString('\n')
@@ -48,6 +49,7 @@ func Parse(filename string, source io.Reader) (*Program, error) {
 				return nil, err
 			}
 			calls = append(calls, parser.calls...)
+			arrays = append(arrays, parser.arrays...)
 			seen[pos.Number] = pos
 			program.Lines = append(program.Lines, Line{Position: pos, Statement: statement})
 		}
@@ -79,6 +81,9 @@ func Parse(filename string, source io.Reader) (*Program, error) {
 	if err := program.resolveFunctions(calls); err != nil {
 		return nil, err
 	}
+	if err := program.resolveArrays(arrays); err != nil {
+		return nil, err
+	}
 	return program, nil
 }
 
@@ -87,6 +92,7 @@ type lineParser struct {
 	position Position
 	current  token
 	calls    []functionReference
+	arrays   []arrayReference
 }
 
 func (p *lineParser) advance() {
@@ -138,6 +144,9 @@ func (p *lineParser) parseStatement() (Statement, error) {
 	case defKeyword:
 		p.advance()
 		statement, err = p.parseDef()
+	case dimKeyword:
+		p.advance()
+		statement, err = p.parseDim()
 	case eol:
 		return nil, p.fail("expected a statement after instruction number")
 	default:
@@ -162,7 +171,7 @@ func (p *lineParser) parseName() (string, error) {
 }
 
 func (p *lineParser) parseLet() (Statement, error) {
-	name, err := p.parseName()
+	target, err := p.parseVariable()
 	if err != nil {
 		return nil, err
 	}
@@ -174,7 +183,7 @@ func (p *lineParser) parseLet() (Statement, error) {
 	if err != nil {
 		return nil, err
 	}
-	return Let{Name: name, Value: value}, nil
+	return Let{Target: target, Value: value}, nil
 }
 
 func (p *lineParser) parsePrint() (Statement, error) {
@@ -255,11 +264,11 @@ func (p *lineParser) parseOperand() (Expr, error) {
 		if isUserFunction(current.text) || mathFunctions[current.text] != nil || current.text == "RND" {
 			return p.parseCall()
 		}
-		name, err := p.parseName()
+		variable, err := p.parseVariable()
 		if err != nil {
 			return nil, err
 		}
-		return Variable{Name: name}, nil
+		return variable, nil
 	case plus, minus:
 		p.advance()
 		expr, err := p.parseExpr(signPrecedence)

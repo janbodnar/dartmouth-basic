@@ -14,7 +14,8 @@ Batch 2 checks the parser and saved-file CLI, including source diagnostics.
 Batch 3 covers scalar execution and PRINT output. Batch 4 runs the
 summation fixtures through the CLI. Batch 5 checks READ order, the DATA
 limit and exhaustion. Batch 6 checks the math functions, DEF and the
-May logarithm listing. Batch 10 checks the full historical listings.
+May logarithm listing. Batch 7 checks DIM and indexed access against
+the October manual. Batch 10 checks the full historical listings.
 
 ## Statements
 
@@ -30,7 +31,7 @@ May logarithm listing. Batch 10 checks the full historical listings.
 | READ | May pp. 13–15, consecutive READs and repeating a READ after a branch | Assign comma-separated scalar targets from a single cursor per run | B5 order, rewind on fresh run and exhaustion | Indexed targets are tracked in B7 |
 | DATA | May pp. 13–15, several comma-separated lists, maximum 200 numbers | Collect signed numeric literals in instruction order during validation | B5 split lines, 200 and 201 values | Exact per-line length limit |
 | END | May pp. 3, 19–20, last instruction required | Require one final END after sorting | B2 misplaced, duplicate and absent END | |
-| DIM | May p. 5 names vectors and matrices. Oct pp. 36–38, 57 gives DIM with one or two integer bounds | Working hypothesis for May Part II | B7 declared and implicit arrays | May keyword, grammar, index origin and defaults |
+| DIM | May p. 5 names vectors and matrices. Oct pp. 36–38, 57 gives DIM with one or two integer bounds | Implement October DIM with inclusive upper bounds and collect declarations before execution | B7 declared and implicit arrays | May keyword, grammar, index origin and defaults |
 | GOSUB | Oct p. 44 reproduces a 6 September 1964 run using GOSUB. Oct pp. 41–42, 57 documents calls by line number | Working hypothesis for May Part II | B8 repeated calls and missing targets | May syntax, nesting and interactions with loops |
 | RETURN | The same September run uses RETURN. Oct pp. 41–42, 54, 57 documents resumption and illegal return | Working hypothesis for May Part II | B8 nesting behavior and unmatched RETURN | May semantics and nesting limits |
 | REM | Oct p. 57 documents free-form remarks. Dartmouth's indexed May fifth-powers listing reads PRINT where the alternate OCR reads PREM | Working hypothesis for May Part II | B9 remark has no runtime effect if verified | May availability |
@@ -71,7 +72,7 @@ May logarithm listing. Batch 10 checks the full historical listings.
 | ABS | May p. 5, magnitude | Use absolute value | B6 ABS(-4) produces 4 | |
 | INT | May p. 5 names it. The 6 September run reproduced on Oct p. 44 uses INT(X/Y). Oct p. 39 gives INT(-7.8) = -7, and Kurtz corroborates truncation | Truncate toward zero following the October manual | B6/B9 positive and negative argument | May Part II confirmation of behavior |
 | RND | May p. 5 names it. Oct pp. 39–41 describes ignored argument and repeatable run sequence, with a September 6 terminal example. Kurtz corroborates dummy argument | Require one dummy argument and use a repeatable PCG sequence in [0, 1) | B6/B9 ignored argument, range and repeated runs | May argument syntax, endpoints, generator, seed and output sequence |
-| Array references and storage | May p. 5 establishes vectors and matrices. Oct pp. 36–38, 55–57 gives one/two subscripts, bounds inclusive from 0, defaults through 10 and 1500 aggregate elements | Establish May rules before choosing syntax or bounds | B7 ranks, bounds, READ/LET/PRINT and fresh state | May origin, dimension limits, default sizes and index conversion |
+| Array references and storage | May p. 5 establishes vectors and matrices. Oct pp. 36–38, 55–57 gives one/two subscripts, bounds inclusive from 0, defaults through 10 and 1500 aggregate elements. The run on p. 37 is dated 6 September | Implement the October rules provisionally with zero-filled storage on each run | B7 ranks, bounds, READ/LET/PRINT and fresh state | May origin, dimension limits, default sizes and index conversion |
 
 ## Linux files and streams
 
@@ -187,6 +188,33 @@ May logarithm listing. Batch 10 checks the full historical listings.
   are Linux choices. Batch 9 tracks confirmation of the May behavior.
   [May formulas](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=5)
   · [October INT and RND](https://www.bitsavers.org/pdf/dartmouth/dtss/196410_BASIC.pdf#page=45)
+
+## Array choices
+
+- The surviving May draft identifies vectors and matrices and assigns
+  their rules to Part II. The October manual reproduces a 6 September
+  program that reads list and table elements and uses a scalar with
+  the same name as a table. This dates indexed use by September.
+  Exact May syntax, bounds, and capacity still need a May source.
+  [May formulas](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=5)
+  · [6 September sales program](https://www.bitsavers.org/pdf/dartmouth/dtss/196410_BASIC.pdf#page=43)
+- The October rules give each array a single-letter name and one fixed
+  rank of one or two. The same letter can independently name a scalar.
+  Subscripts are expressions with nonnegative integer values. Each
+  axis starts at 0 and ends at 10 by default. DIM supplies inclusive
+  upper bounds and can declare multiple arrays on one line. The aggregate
+  capacity is 1,500 elements, counting the zero cells.
+  [October arrays](https://alandix.com/wp-content/uploads/2021/07/BASIC_Oct64.pdf#page=42)
+  · [October DIM examples](https://www.bitsavers.org/pdf/dartmouth/dtss/196410_BASIC.pdf#page=44)
+  · [October limits](https://alandix.com/wp-content/uploads/2021/07/BASIC_Oct64.pdf#page=61)
+- The implementation takes unsigned decimal integer literals in DIM,
+  resolves all declarations before execution, and counts all declared
+  and implicitly referenced arrays toward the limit. Duplicate
+  declarations and conflicting ranks are source errors. A fractional
+  or out-of-range subscript at execution reports the failing BASIC line.
+  Each run starts with zero-filled arrays. READ assigns targets from
+  left to right, so a later subscript can use a value read earlier in
+  the same statement.
 
 ## Edition comparison and remaining source work
 

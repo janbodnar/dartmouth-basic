@@ -98,9 +98,10 @@ func (program *Program) resolveFunctions(calls []functionReference) error {
 }
 
 // Each DEF call gets a copy of the evaluator with its own parameter binding.
-// The global variables, definition table and random stream are shared.
+// The global variables, arrays, definition table and random stream are shared.
 type evaluator struct {
 	variables   map[string]float64
+	arrays      map[string]arrayStorage
 	definitions map[string]Def
 	random      *rand.Rand
 	parameter   string

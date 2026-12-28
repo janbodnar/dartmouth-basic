@@ -24,6 +24,13 @@ func (state evaluator) evaluate(expr Expr) (float64, error) {
 	case Number:
 		return parseNumber(expr.Literal)
 	case Variable:
+		if len(expr.Subscripts) != 0 {
+			element, err := state.arrayElement(expr)
+			if err != nil {
+				return 0, err
+			}
+			return *element, nil
+		}
 		if state.parameter != "" && expr.Name == state.parameter {
 			return state.argument, nil
 		}

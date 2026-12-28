@@ -103,6 +103,32 @@ func TestRunData(t *testing.T) {
 	}
 }
 
+func TestRunArrays(t *testing.T) {
+	for _, test := range []struct {
+		name, source, out, diag string
+		code                    int
+	}{
+		{"indexed READ and LET", "10 READ A(0),B(1,2)\n20 LET A(1)=A(0)+B(1,2)\n30 PRINT A(1)\n40 DATA 2,3\n50 DIM B(1,2)\n60 END", " 5.\n", "", 0},
+		{"invalid declaration", "10 PRINT 1\n20 DIM A(-1)\n30 END", "", "(BASIC 20): DIM bound must be a nonnegative integer literal", 1},
+		{"out of bounds", "10 PRINT 1\n20 PRINT A(11)\n30 END", " 1.\n", "(BASIC 20): array A subscript 1 (11)", 1},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "arrays.bas")
+			if err := os.WriteFile(path, []byte(test.source), 0600); err != nil {
+				t.Fatal(err)
+			}
+			var stdout, stderr bytes.Buffer
+			code := run([]string{"run", path}, &stdout, &stderr)
+			if code != test.code || stdout.String() != test.out {
+				t.Errorf("status = %d, stdout = %q, want %d and %q", code, stdout.String(), test.code, test.out)
+			}
+			if got := stderr.String(); (test.diag == "" && got != "") || !strings.Contains(got, test.diag) {
+				t.Errorf("stderr = %q, want diagnostic %q", got, test.diag)
+			}
+		})
+	}
+}
+
 type failedOutput struct{}
 
 func (failedOutput) Write([]byte) (int, error) {
