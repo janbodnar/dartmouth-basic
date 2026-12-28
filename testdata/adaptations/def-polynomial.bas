@@ -1,0 +1,4 @@
+10 DEF FNC(Z) = Z↑3 + 2.7*Z
+20 LET X = -2
+30 PRINT FNC(X)
+40 END

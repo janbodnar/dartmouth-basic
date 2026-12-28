@@ -23,7 +23,7 @@ CLI and tests edition boundaries. Batch 10 checks the full historical listings.
 
 | Rule | Edition, printed page and example | Host decision | Test | Open question |
 | --- | --- | --- | --- | --- |
-| LET | May pp. 3–6, assignment of `(7+8)/3` | Require LET for assignment | B2–3 assignment example yields 5 | |
+| LET | May pp. 1, 4–6, assignment of `(7+8)/3` | Require LET for assignment | B2–3 assignment example yields 5 | |
 | PRINT | May pp. 7–8, 21–23, numeric columns, blank PRINT and label followed by an expression | Preserve these forms | B2 parse blank PRINT, labels, expressions and comma-separated fields. B3 and B10 compare records | Exact format below |
 | FOR | May pp. 9–10, fifth powers and STEP 2. Counter is one letter and bounds can be formulas | Require a letter for May FOR | B4 both sums and formula bounds | Loop details below |
 | NEXT | May pp. 9–10, `NEXT N` | Pair lexically nested loops by counter before execution | B4 nesting, mismatches and branches | Historical effects of jumping across a loop |
@@ -32,7 +32,7 @@ CLI and tests edition boundaries. Batch 10 checks the full historical listings.
 | DEF | May p. 13, FNC with parameter Z and FNS using external P. P. 21 calls FNL before its textual definition | Register definitions before execution. Bind one local argument and look up other variables at call time | B6 forward call, local parameter and external lookup | Whether the advice against reusing the formal elsewhere was enforced. P. 23's replacement definition has Z as formal and X in the body |
 | READ | May pp. 13–15, consecutive READs and repeating a READ after a branch | Assign comma-separated scalar targets from a single cursor per run | B5 order, rewind on fresh run and exhaustion | Indexed targets are tracked in B7 |
 | DATA | May pp. 13–15, several comma-separated lists, maximum 200 numbers | Collect signed numeric literals in instruction order during validation | B5 split lines, 200 and 201 values | Exact per-line length limit |
-| END | May pp. 3, 19–20, last instruction required | Require one final END after sorting | B2 misplaced, duplicate and absent END | |
+| END | May pp. 4, 19–20, last instruction required | Require one final END after sorting | B2 misplaced, duplicate and absent END | |
 | DIM | May p. 5 names vectors and matrices. Oct pp. 36–38, 57 gives DIM with one or two integer bounds | Implement October DIM with inclusive upper bounds and collect declarations before execution | B7 declared and implicit arrays | May keyword, grammar, index origin and defaults |
 | GOSUB | Oct p. 44 reproduces a 6 September 1964 run. Oct pp. 42–43, 57 document calls by line number and the single-call limit | Resolve numbered targets before execution. Allow one active call | B8 repeated calls, loop entry, missing targets and rejected nesting | May syntax, nesting and interactions with loops |
 | RETURN | The same September run uses RETURN. Oct pp. 42–43, 54, 57 document resumption and illegal return | Resume at the next instruction after GOSUB. Restore caller loops and diagnose an unmatched RETURN | B8 resume location, loop restoration, termination and fresh runs | May semantics and nesting limits |
@@ -45,7 +45,7 @@ CLI and tests edition boundaries. Batch 10 checks the full historical listings.
 
 | Rule | Edition, printed page and example | Host decision | Test | Open question |
 | --- | --- | --- | --- | --- |
-| Instruction numbers | May p. 3, 1–99999 and numbered examples | Sort by number and keep physical source locations. Accept leading zeros within a five-digit field | B2 mixed order, boundaries and overlong fields | Historical acceptance of leading zeros and overlong number fields |
+| Instruction numbers | May p. 4, 1–99999 and numbered examples | Sort by number and keep physical source locations. Accept leading zeros within a five-digit field | B2 mixed order, boundaries and overlong fields | Historical acceptance of leading zeros and overlong number fields |
 | Repeated instruction number | May pp. 16–20, terminal correction replaces a numbered line | Diagnose duplicates in saved files. Use replacement within interactive editing | B2 duplicate, B11 edit | Saved files are a Linux convention |
 | Whitespace and case | May pp. 3–5, 21, spacing in exponent notation and mixed case in listings | Support spaces and tabs between tokens and around the E marker and exponent sign. Fold ASCII case outside labels and match keywords as whole alphanumeric tokens | B2 E notation, keyword boundaries and preserved label spaces and case | Historical treatment of embedded spaces, keyword boundaries and terminal case repertoire |
 | Scalar names | May p. 5, `A`, `N5`, `X0` | One ASCII letter with an optional digit. Initialize scalar storage to zero for each run | B2 valid and invalid names. B3 repeated runs | Initialization of unread variables in May |
@@ -58,7 +58,7 @@ CLI and tests edition boundaries. Batch 10 checks the full historical listings.
 | PRINT columns | May pp. 7–8, multiple values separated by commas. Oct pp. 31–35 describes packed output | Use five 15-character zones provisionally. A label immediately followed by a number reserves at least two zones before a comma. Require a field on each side of a comma. Hold semicolon support pending May evidence | B2 comma-separated fields and missing fields. B3 column offsets, wrapping and separators | Exact May zones, margins and trailing separators |
 | PRINT numeric fields | May pp. 7–8, 21–23, output such as `1.5797` and `.837585` | Use a sign position and LF records. Apply the numeric rules below | B3 signs, padding, precision, exponent format and rounding edges | Exact May padding, scientific thresholds and spelling |
 | Loop traversal | May pp. 9–10, unit step, explicit STEP 2 and expression bounds. Oct pp. 29–30 give negative STEP, entry tests and final indices | Apply the rules below | B4 bounds, nested loops, skipped loops, negative and zero step and final index | May descending loops, zero STEP, bound evaluation timing and final index |
-| DATA exhaustion | May p. 15, repeated READ stops when values run out. The quadratic listing on pp. 21–22 uses this for termination | Preserve earlier output. Use status 0 after a complete final READ and status 1 for missing DATA or a short READ | B5 exhaustion loop and CLI status tests, B10 quadratic program | Exact May terminal wording and which exhaustion cases are errors |
+| DATA exhaustion | May p. 15, repeated READ stops when values run out. The quadratic listing on pp. 21–22 uses this for termination | Preserve earlier output. Use status 0 after a complete final READ and status 1 for a short READ. Reject READ without any DATA before execution | B5 exhaustion loop and CLI status tests, B10 quadratic and no-DATA cases | May behavior if a READ partially exhausts DATA |
 
 ## Built-ins and arrays
 
@@ -81,10 +81,10 @@ CLI and tests edition boundaries. Batch 10 checks the full historical listings.
 | Rule | Historical reference | Linux contract | Test |
 | --- | --- | --- | --- |
 | Invocation | May pp. 16–20 uses terminal RUN | `basic run FILE` with exactly one file operand, status 2 for usage errors. The `.bas` suffix is conventional | B2 usage and files with or without suffix |
-| File representation | May pp. 3, 16–20 uses numbered teletype lines | UTF-8 text with one instruction per nonblank line. Accept LF, CRLF and an optional final newline. Count physical blank lines in diagnostics. Preserve label contents without imposing a teletype width on source lines | B2 line endings, blank lines, long source line, file errors and source positions |
-| Source validation | May pp. 19–20 gives compile-time diagnostics | Validate the entire source before execution. Include filename, physical line, one-based byte column and BASIC number where available | B2 CLI source errors and parser rejects a late syntax error. B3 late syntax error leaves stdout empty |
+| File representation | May pp. 4, 16–20 uses numbered teletype lines | UTF-8 text with one instruction per nonblank line. Accept LF, CRLF and an optional final newline. Count physical blank lines in diagnostics. Preserve label contents without imposing a teletype width on source lines | B2 line endings, blank lines, long source line, file errors and source positions |
+| Source validation | May pp. 19–20 gives compile-time diagnostics, including a program containing READ without DATA | Validate before execution and report the first source error. Include filename, physical line, one-based byte column and BASIC number where available | B2 CLI source errors. B3 late syntax error leaves stdout empty. B10 tests all five manual defects |
 | Streams | May pp. 16–23 shows program text and system messages on one terminal | Program output to stdout, diagnostics to stderr. Saved-file runs omit prompts, echoed source and timing text. Keep successful writes before a runtime failure | B3 streams, late failure and failed writes |
-| Completion | May p. 3 uses END, pp. 15, 19–20 show stops and errors | Status 0 for normal completion including DATA exhaustion between reads, 1 for source, execution or I/O errors, 2 for usage | B2/B3/B5 status table |
+| Completion | May p. 4 uses END, pp. 15, 19–20 show stops and errors | Status 0 for normal completion including DATA exhaustion between reads, 1 for source, execution or I/O errors, 2 for usage | B2/B3/B5 status table |
 | Interactive commands | May pp. 16–20 shows teletype RETURN, READY, editing, LIST, SAVE, RUN and STOP | B11 defines prompt and saved-name mapping, shares parser/runtime, and treats a bare number as deletion in editing | B11 scripted edit, save, run twice and recover from error |
 
 ## Scalar runtime and PRINT choices
@@ -121,9 +121,9 @@ CLI and tests edition boundaries. Batch 10 checks the full historical listings.
 
 ## Branch and loop choices
 
-- May p. 12 prints `<=` and `>=`. The inequality mark is dark both in
-  the relation table and in the p. 21 quadratic program. The Linux
-  spelling `<>` follows the October table. Unicode equivalents are host
+- May p. 12 prints `<=` and `>=`. The inequality entry in the relation table is overprinted. The
+  blotted relation in the p. 21 quadratic program is read as equality
+  from the repeated-root branch. The Linux inequality spelling `<>` follows the October table. Unicode equivalents are host
   aliases. [May comparison table](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=8)
   · [May quadratic listing](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=13)
   · [October comparison table](https://alandix.com/wp-content/uploads/2021/07/BASIC_Oct64.pdf#page=35)
@@ -160,10 +160,11 @@ CLI and tests edition boundaries. Batch 10 checks the full historical listings.
 - The May examples use exhaustion to stop repeated reads. The Linux CLI
   preserves all prior PRINT output. A READ begun after the final value
   was consumed by a complete READ ends the program with status 0 and
-  empty stderr. A READ with no DATA in the program, or with some values
-  left but too few for its targets, returns status 1 with a location and
-  an `out of DATA` diagnostic on stderr. These statuses and diagnostics
-  are Linux choices. [May exhaustion example](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=10)
+  empty stderr. A READ with some values left but too few for its targets
+  returns status 1 and reports `out of DATA` on stderr. A program with
+  READ and no DATA is a source error at the first READ in BASIC number
+  order, as supported by the p. 19 compile-error example. The exact
+  diagnostic text, stream and status are Linux choices. [May exhaustion example](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=10)
   · [May quadratic listing](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=13)
 
 ## Function choices
@@ -315,3 +316,88 @@ CLI and tests edition boundaries. Batch 10 checks the full historical listings.
 [Thomas E. Kurtz's 2005 notes](https://www.dartmouth.edu/basicfifty/commands.html) ·
 [Dartmouth Library catalog exhibit](https://exhibits.library.dartmouth.edu/s/OnSolidGround/item/89) ·
 [Dartmouth's BASIC history](https://www.dartmouth.edu/basicfifty/basic.html)
+
+## Batch 10 historical compatibility
+
+The saved-file CLI ran the three worked programs, including the second
+function for the subdivision example. The [fixture index](testdata/README.md)
+records the tutorial listings, fragment adaptations and source readings.
+[Go regressions](cmd/basic/manual_test.go) check stdout, stderr and status,
+including each row of the two numerical tables.
+
+| Worked program | Scan and Linux CLI comparison |
+| --- | --- |
+| Logarithms, p. 21 | The forward DEF call produces `1.5797` in both. The independently calculated mean is about 1.5797000365. |
+| Quadratic, pp. 21–22 | Both display 3 and −1 for the distinct roots, 2 for the repeated root and 0 ± 1.41421i as real and imaginary parts. The program stops successfully when another READ finds all nine values consumed. The result on p. 22 says `READ PART` where line 210 says `REAL PART`. The CLI prints the label from the program. |
+| Subdivision, p. 23 | Both display `.837585` for the polynomial and `.693176` for the replacement `EXP(X)-2`. The latter reads the current global `X` even though the formal parameter is `Z`. The listing exits immediately if `Y = 0`, or updates `X` by ±`D` and exits when `D < .0001`. Both versions reach the threshold on the 14th evaluation with `D = 1/16384`. The final values are exactly `13723/16384` and `11357/16384` in binary64. A CLI test checks these fractions before rounding. |
+
+[Worked programs 1 and 2, pp. 21–22](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=13)
+· [Worked program 3, p. 23](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=14)
+
+### Error listing
+
+The p. 19 transcript reports five compilation errors together. The
+Linux CLI rejects the original file at its first error. The regressions
+then reintroduce each defect individually into the p. 20 corrected
+listing. All six failing runs have empty stdout and status 1. The
+isolated diagnostics below follow the file path on stderr.
+
+| Manual defect | Linux diagnostic after the path |
+| --- | --- |
+| Implicit multiplication in `XY` | `:3:12 (BASIC 30): invalid scalar name "XY" (expected a letter with an optional digit)` |
+| Unclosed PRINT label | `:5:10 (BASIC 45): unterminated quoted label` |
+| Instruction 110 follows END | `:10:1 (BASIC 100): END must be the last instruction in BASIC number order` |
+| Missing destination 50 | `:4:1 (BASIC 40): undefined destination BASIC 50` |
+| READ with no DATA anywhere in the program | `:2:1 (BASIC 20): READ requires DATA in the program` |
+
+The corrected program prints `LESS THAN 5`, `OK` and `OK` on successive
+records, with empty stderr and status 0. Its first pass uses `Z = 4`,
+and its second uses `Z = 6`. The third READ stops on exhaustion.
+[Error and correction listing, pp. 19–20](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=12)
+
+### Output and formatting differences
+
+- **Numbers.** The displayed digits, minus signs, decimal points on
+  integers and omitted zero before fractions agree for the worked examples
+  and the p. 8 sine record. Linux reserves a space for the positive sign.
+  The scan shows some positive fields flush with the label above them,
+  including the first field of the p. 8 sine record and the logarithm on
+  p. 21. The sample values establish their displayed digits, while the
+  range, rounding ties and scientific notation rules remain the Linux
+  choices described under [scalar runtime and PRINT choices](#scalar-runtime-and-print-choices).
+- **Columns and wrapping.** Linux uses five 15-character zones, with
+  field starts at columns 1, 16, 31, 46 and 61. The p. 22 quadratic
+  coefficient rows show roughly 14–15 character intervals. The second
+  root and the imaginary-part label land about two such intervals in,
+  consistent with the Linux two-zone reservation for a label with an
+  adjacent number. The p. 8 sine record is spaced more widely and
+  unevenly. None of the scanned result records reaches a wrap boundary.
+  The p. 10 even-powers label wraps in the printed source layout, so the
+  fixture joins it into one source line. The adapted p. 14 READ example
+  exercises the Linux wrap after field five. The exact May column grid,
+  wrap rule and padding bytes remain open.
+- **Records and labels.** Linux writes LF, with one LF for each blank
+  PRINT and no zone padding at the end of a record. In the p. 22 result
+  the first numeric line immediately follows the heading, although
+  line 6 is a blank PRINT. The CLI emits that blank record. The p. 23
+  listing has an extra space before `0` in the label that the result
+  excerpt lacks. The CLI preserves the label from the listing. The
+  scan cannot establish the output control bytes. Prompts, user and
+  problem identifiers, source echoes and elapsed time are terminal
+  metadata and are omitted by the saved-file command. Label case is
+  preserved on Linux. The May teletype is described as uppercase.
+- **Source glyphs.** The transcriptions use UTF-8 `↑` for power and
+  Linux also accepts `^`. The p. 12 table shows `<=` and `>=`. The
+  inequality entry is heavily overprinted and remains unresolved.
+  Linux accepts October's `<>` and the Unicode alias `≠`. The blot
+  at quadratic line 50 is read as equality because its destination
+  prints the repeated root, which requires a zero discriminant. The
+  scan of line 160 on p. 23 shows a less-than sign with a stray mark
+  underneath. The fixture uses `<`. Successive halvings of .5 cannot
+  hit .0001 exactly, so the output alone cannot distinguish `<` and
+  `<=` on that line.
+
+[PRINT tutorial, pp. 7–8](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=6)
+· [Comparison table, pp. 11–12](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=8)
+· [Terminal instructions, pp. 16–18](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=10)
+· [Worked output, pp. 21–23](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=13)

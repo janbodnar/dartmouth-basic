@@ -56,5 +56,12 @@ func (program *Program) collectData() error {
 		}
 		program.data = append(program.data, statement.Values...)
 	}
+	if len(program.data) == 0 {
+		for _, line := range program.Lines {
+			if _, ok := line.Statement.(Read); ok {
+				return &SyntaxError{line.Position, "READ requires DATA in the program"}
+			}
+		}
+	}
 	return nil
 }

@@ -1,0 +1,7 @@
+10 PRINT "Sum of fifth powers of even numbers to 100"
+20 LET S = 0
+30 FOR N = 2 TO 100 STEP 2
+40 LET S = S + N↑5
+50 NEXT N
+60 PRINT S
+99 END

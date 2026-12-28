@@ -187,18 +187,23 @@ and RND details.
 
 ## 10. Verify historical compatibility
 
-- [ ] Run all three worked programs from page 21 onward through the CLI.
+- [x] Run all three worked programs from page 21 onward through the CLI.
   Check the logarithm example, distinct and repeated real roots, complex
   conjugate roots and both interval-subdivision functions. Compare the
   stopping rule and displayed approximations with the manual.
-- [ ] Reproduce the errors on pages 19–20. Store expected output,
+- [x] Reproduce the errors on pages 19–20. Store expected output,
   diagnostics and statuses in Go tests. Run every tutorial listing.
-- [ ] Compare numeric precision, printed columns, wrapping, glyphs and
+- [x] Compare numeric precision, printed columns, wrapping, glyphs and
   line endings with the scans. Separate host substitutions from errors.
 
 **Done when** all worked examples and error cases pass their recorded
 checks. Explain every intentional host difference and keep unexplained
 mismatches open.
+
+The [Batch 10 evidence](evidence.md#batch-10-historical-compatibility)
+records the successful CLI runs and the Linux output contract. Exact May
+PRINT alignment and wrapping, the initial quadratic blank record, and
+the overprinted inequality glyph remain open.
 
 ## 11. Add interactive editing and time-sharing commands
 

@@ -1,0 +1,4 @@
+10 LET X = -.123
+20 LET Y = SIN(X)
+30 PRINT X,Y
+40 END

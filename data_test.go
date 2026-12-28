@@ -52,27 +52,29 @@ func TestReadExhaustionLoop(t *testing.T) {
 `, " 12.\n 34.\n")
 }
 
-func TestReadExhaustionErrors(t *testing.T) {
-	for _, test := range []struct {
-		name, source, message string
-	}{
-		{"missing DATA", "10 PRINT 1\n20 READ A\n30 END", "READ needs 1 values, 0 available"},
-		{"incomplete READ", "5 READ A\n10 PRINT A\n20 READ A,B\n25 DATA 1,2\n30 END", "READ needs 2 values, 1 available"},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			program := parseForRun(t, test.source)
-			for run := 1; run <= 2; run++ {
-				var output strings.Builder
-				err := program.Run(&output)
-				var diagnostic *RuntimeError
-				if !errors.As(err, &diagnostic) || diagnostic.Position.Number != 20 || !strings.Contains(err.Error(), test.message) {
-					t.Fatalf("run %d: error = %v, want %q at BASIC 20", run, err, test.message)
-				}
-				if output.String() != " 1.\n" {
-					t.Errorf("run %d: output = %q, want earlier PRINT only", run, output.String())
-				}
-			}
-		})
+func TestReadWithoutData(t *testing.T) {
+	const source = "10 PRINT 1\n20 GOTO 40\n30 READ A\n40 END"
+	program, err := Parse("data.bas", strings.NewReader(source))
+	var diagnostic *SyntaxError
+	if program != nil || !errors.As(err, &diagnostic) || diagnostic.Position.Number != 30 ||
+		diagnostic.Message != "READ requires DATA in the program" {
+		t.Fatalf("Parse = (%v, %v), want a missing DATA source error at BASIC 30", program, err)
+	}
+}
+
+func TestIncompleteRead(t *testing.T) {
+	program := parseForRun(t, "5 READ A\n10 PRINT A\n20 READ A,B\n25 DATA 1,2\n30 END")
+	for run := 1; run <= 2; run++ {
+		var output strings.Builder
+		err := program.Run(&output)
+		var diagnostic *RuntimeError
+		if !errors.As(err, &diagnostic) || diagnostic.Position.Number != 20 ||
+			!strings.Contains(err.Error(), "READ needs 2 values, 1 available") {
+			t.Fatalf("run %d: error = %v, want incomplete READ at BASIC 20", run, err)
+		}
+		if output.String() != " 1.\n" {
+			t.Errorf("run %d: output = %q, want earlier PRINT only", run, output.String())
+		}
 	}
 }
 

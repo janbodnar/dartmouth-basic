@@ -53,7 +53,7 @@ func (program *Program) Run(output io.Writer) error {
 		case Read:
 			remaining := len(program.data) - dataCursor
 			// A new READ after consuming all DATA ends a data-driven program.
-			if remaining == 0 && dataCursor > 0 {
+			if remaining == 0 {
 				return nil
 			}
 			if remaining < len(statement.Targets) {
