@@ -1,0 +1,199 @@
+# Dartmouth BASIC interpreter work batches
+
+Follow [the implementation note](preliminary.md) for historical sources.
+The first milestone runs saved programs on Linux in Go. Batch 4 runs
+the summation example, batch 10 checks historical compatibility, batch 11
+adds an interactive session and batch 12 verifies the full release.
+
+Start the Part II investigation in batch 1. Continue independent work
+while evidence is missing, but leave affected batches open. An interim
+release may report partial coverage. Full completion requires all 12
+batches to meet their criteria.
+
+For each batch, add regression tests, update the evidence register and
+check the completion criteria before marking the batch complete.
+
+## 1. Establish the May 1964 language profile
+
+- [x] Create an evidence register with a row per rule. Record the edition,
+  printed page, example, host decision, test and any open question.
+- [x] Inventory the ten Part I operations. Seek dated evidence for the
+  other four operations, arrays, subroutines, INT and RND. Record
+  differences from the October edition.
+- [ ] Check the unresolved comparison glyphs and PRINT alignment against
+  inspectable scans in batches 4 and 10.
+- [x] Document Linux symbol substitutions, file conventions, output streams
+  and exit codes. Separate historical behavior from host approximations.
+- [x] Organize test fixtures into transcriptions, runnable adaptations,
+  original examples and invalid programs. Keep page and change notes.
+
+**Done when** every proposed feature has a source or an explicit open
+question, and the two summation fixtures from the note are ready to run.
+
+Batch 1 meets its documented-scope criterion. See the [evidence register](evidence.md)
+and [fixture index](testdata/README.md). May Part II, compound comparison
+glyphs and exact PRINT alignment remain open in the register and their
+dependent batches.
+
+## 2. Load and parse numbered programs
+
+- [ ] Initialize the Go module and implement the `basic run FILE` command
+  in `cmd/basic`. Report usage errors with status 2 and file errors with 1.
+- [ ] Read instruction numbers from 1 through 99999, preserve physical
+  positions, sort numerically and require END as the last instruction.
+- [ ] Scan names, numbers, labels, keywords and operators. Parse formulas
+  and LET, PRINT and END into a program representation. Extend the parser
+  with each later batch. Validate the entire source before execution.
+- [ ] Test whitespace, duplicate numbers, line limits, invalid names,
+  malformed formulas and misplaced END against the recorded rules.
+
+**Done when** parser tests show that out-of-order lines appear in the
+intended order in the program representation and diagnostics identify
+both the physical location and BASIC number where available.
+
+## 3. Execute scalar programs and format output
+
+- [ ] Create fresh execution state per run. Implement LET, PRINT and END.
+  Keep arithmetic and teletype formatting independently testable.
+- [ ] Test the nine-digit literal limit, decimals, E notation, unary signs,
+  precedence, grouping and magnitude-based powers. Document precision,
+  rounding, range and arithmetic failures separately from literal limits.
+- [ ] Check quoted labels, formulas, commas, columns, wrapping, signs,
+  significant digits and exponential notation against pages 7–8.
+- [ ] Send program output to stdout and diagnostics to stderr. Preserve
+  earlier output on runtime failure. Test failed writes and repeated runs.
+
+**Done when** the built CLI runs a straight-line calculation with status
+0, rejects a later syntax error before printing anything and returns 1
+on execution or I/O errors. Compare output bytes for settled formats.
+
+## 4. Add branches and loops — first runnable milestone
+
+- [ ] Parse GO TO and IF ... THEN. Resolve destinations before execution.
+  Test each comparison, taken and untaken branches and missing targets.
+- [ ] Pair FOR and NEXT before execution. Test nesting, mismatches,
+  expression bounds, entry tests, STEP and final indices. Record evidence
+  for zero and negative increments before choosing their behavior.
+- [ ] Build with `go build -o ./basic ./cmd/basic` and run
+  `./basic run sum.bas` with the fixture from batch 1.
+
+**Done when** a test observes successive totals of 1, 3, 6, 10 and 15,
+the CLI prints only the final value 15, and the STEP 2 variant prints 9.
+Check spacing and line endings separately against the formatting rules.
+
+## 5. Implement READ and DATA
+
+- [ ] Collect DATA values in instruction order before execution. Share
+  one cursor across READ instructions and branches. Reset it on each run.
+- [ ] Test multiple DATA lines, reads spanning lines, exactly 200 values,
+  201 values and a loop that reads past the last value.
+- [ ] Document how the historical exhaustion report maps to CLI output,
+  diagnostics and exit status.
+
+**Done when** tests verify consumption order across a branch, repeatable
+runs and the recorded behavior at the limit and on exhaustion.
+
+## 6. Implement mathematical functions and DEF
+
+- [ ] Add SIN, COS, TAN, ATN, EXP, natural LOG, SQR and ABS. Test radians,
+  domain errors and SQR of a negative argument. Compare a negative
+  variable cubed with the product of three copies of that variable.
+- [ ] Collect DEF before execution. Test forward calls, function names,
+  argument scope and references to other variables.
+- [ ] Check INT on negative inputs and the RND calling convention, range
+  and sequence. Track unresolved behavior in batch 9.
+
+**Done when** the first worked example calls a later definition and
+prints `1.5797`. Independently check the mean of the base-ten logarithms
+of 1 through 100 against approximately 1.5797000365. Exclude timing text.
+
+## 7. Implement arrays and dimensions
+
+- [ ] Verify the May syntax for declarations and indexed references,
+  index origin, permitted ranks, default dimensions and limits.
+- [ ] Add parsing, storage and indexed reads and writes for the verified
+  forms. Test use in expressions, LET, READ and PRINT where supported.
+- [ ] Test boundary indices, invalid dimensions, independent elements,
+  out-of-range access and fresh storage on a second run.
+
+**Done when** the May rules are established and supported array programs
+and invalid cases pass through the CLI. If evidence excludes arrays,
+record the source and test rejection of the excluded syntax.
+
+## 8. Implement subroutine calls and returns
+
+- [ ] Verify call and return syntax, legal destinations, nesting rules
+  and how subroutines interact with loops and program termination.
+- [ ] Resolve call targets and maintain return locations per run.
+  Exercise repeated calls from different sites and nested calls where
+  permitted.
+- [ ] Test missing targets, returns without a call and any documented
+  nesting limit. Verify that a failed run leaves no pending returns.
+
+**Done when** the May rules are established and tests verify the exact
+instruction resumed after each call and the documented failure cases.
+If evidence excludes subroutines, document and test that exclusion.
+
+## 9. Complete the May language inventory
+
+- [ ] Account for all 14 operations by name and source. Reconcile the
+  four Part II operations with the features implemented in batches 7–8.
+- [ ] Implement any remaining verified operations, including parsing,
+  validation, runtime behavior and positive and negative CLI tests.
+- [ ] Resolve INT and RND questions from batch 6. Test negative INT
+  arguments and the documented RND syntax, range and sequence behavior.
+- [ ] Audit later-edition features separately. Exclude INPUT and string
+  variables unless contemporary evidence establishes them for May.
+
+**Done when** each May operation and built-in has a source, implementation
+and passing tests. Unidentified operations or unresolved required behavior
+keep this batch open.
+
+## 10. Verify historical compatibility
+
+- [ ] Run all three worked programs from page 21 onward through the CLI.
+  Check the logarithm example, distinct and repeated real roots, complex
+  conjugate roots and both interval-subdivision functions. Compare the
+  stopping rule and displayed approximations with the manual.
+- [ ] Reproduce the errors on pages 19–20. Store expected output,
+  diagnostics and statuses in Go tests. Run every tutorial listing.
+- [ ] Compare numeric precision, printed columns, wrapping, glyphs and
+  line endings with the scans. Separate host substitutions from errors.
+
+**Done when** all worked examples and error cases pass their recorded
+checks. Explain every intentional host difference and keep unexplained
+mismatches open.
+
+## 11. Add interactive editing and time-sharing commands
+
+- [ ] Use pages 16–20 to specify the session lifecycle, RETURN key,
+  READY prompt, command syntax and historical terminal responses.
+- [ ] Add an interactive entry point sharing the saved-program parser
+  and runtime. Support entering, replacing and deleting numbered lines
+  and listing them in numeric order. A bare number deletes a line.
+- [ ] Implement LIST, SAVE, RUN and STOP according to the verified
+  session rules. Document how saved names map to Linux files.
+- [ ] Test a scripted session that enters a program, corrects a line,
+  deletes another, lists, saves and runs twice. Test recovery from an
+  error and compare the saved file's CLI output with both session runs.
+
+**Done when** transcript tests verify prompts, editing, persistence,
+execution and session termination. Batch execution remains free of
+session prompts and echoes.
+
+## 12. Audit coverage and release the interpreter
+
+- [ ] On a clean Linux checkout, run `go test ./...`, `go vet ./...` and
+  `go build -o ./basic ./cmd/basic`. Repeat the batch 4 smoke tests.
+- [ ] Publish build and run instructions, edition-specific coverage,
+  substitutions, approximations and unresolved differences. Credit
+  transcripts as “Dartmouth BASIC (May 1964) reimplementation.”
+
+- [ ] Check the coverage report against all 14 operations, built-ins,
+  session commands and acceptance examples. Verify that batches 1–11
+  meet their completion criteria.
+
+**Done when** the clean build, automated tests, historical comparisons
+and interactive transcripts pass. Publish any remaining historical
+uncertainties with their impact. If required behavior remains unverified
+or unimplemented, label the release partial and leave this batch open.

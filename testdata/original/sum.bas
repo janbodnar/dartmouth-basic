@@ -1,0 +1,6 @@
+10 LET S = 0
+20 FOR I = 1 TO 5
+30 LET S = S + I
+40 NEXT I
+50 PRINT S
+60 END

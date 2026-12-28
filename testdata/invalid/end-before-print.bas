@@ -1,0 +1,3 @@
+10 LET X = (7+8)/3
+20 END
+30 PRINT X
