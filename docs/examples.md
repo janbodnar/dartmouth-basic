@@ -11,7 +11,7 @@ go build -o ./basic ./cmd/basic
 
 The output blocks show the interpreter's actual spacing. The final four
 examples use provisional October-era behavior for `RND`, arrays,
-subroutines and remarks. See the [coverage notes](../README.md#coverage-by-edition)
+subroutines and remarks. See the [coverage notes](compatibility.md#coverage-by-edition)
 for the edition boundaries.
 
 ## Everyday calculations

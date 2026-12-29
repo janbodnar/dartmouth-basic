@@ -457,7 +457,7 @@ continues to report diagnostics on stderr.
 
 ## Batch 12 release audit
 
-**Partial May 1964 release.** The [release guide](../README.md) lists the
+**Partial May 1964 release.** The [compatibility guide](compatibility.md) lists the
 14 statements in the reconstructed inventory, all ten named built-ins,
 the session commands and the acceptance programs. The May and October
 sources support the edition boundaries in that list.
