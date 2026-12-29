@@ -26,6 +26,8 @@ stdout and diagnostics to stderr. Saved-file exit statuses are 0 for
 completion, 1 for source, execution or I/O errors, and 2 for incorrect
 usage.
 
+Try the [25 runnable BASIC examples](docs/examples.md).
+
 Begin an interactive session with `./basic session`. Enter these lines
 in response to the prompts, pressing Enter after each one.
 

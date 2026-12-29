@@ -37,6 +37,19 @@ For each rule, record the source, printed page, historical example, host
 decision and test. Check the scan when extracted text disagrees with a  
 symbol or printed alignment. Track unresolved questions explicitly.  
 
+## PDF copies and reuse
+
+The October manual is included as a noncommercial reference. Its title
+page permits reproduction for noncommercial use with credit to
+Dartmouth College. Credit Dartmouth College Computation Center,
+*A Manual for BASIC*, 1 October 1964, © Trustees of Dartmouth College.
+[Local October PDF](dartmouth-basic-october-1964.pdf)
+· [Source scan and copyright notice](https://modal-cdn.com/BASIC_Oct64.pdf#page=3)
+
+The May commemorative facsimile is available from Dartmouth. Reuse
+permission for this facsimile has not been verified.
+[May facsimile][manual]
+
 ## First runnable milestone  
 
 Build one executable from the repository root. Proposed Linux commands are  
