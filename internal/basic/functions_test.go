@@ -144,7 +144,7 @@ func TestRnd(t *testing.T) {
 }
 
 func TestLogarithmExample(t *testing.T) {
-	source, err := os.ReadFile("testdata/transcriptions/logarithms.bas")
+	source, err := os.ReadFile("../../testdata/transcriptions/logarithms.bas")
 	if err != nil {
 		t.Fatal(err)
 	}

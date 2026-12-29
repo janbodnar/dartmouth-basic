@@ -87,7 +87,7 @@ func TestSummationTraces(t *testing.T) {
 		{"sum-step2.bas", " 1.\n 4.\n 9.\n 9.\n"},
 	} {
 		t.Run(test.file, func(t *testing.T) {
-			source, err := os.ReadFile("testdata/original/" + test.file)
+			source, err := os.ReadFile("../../testdata/original/" + test.file)
 			if err != nil {
 				t.Fatal(err)
 			}

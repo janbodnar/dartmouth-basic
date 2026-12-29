@@ -31,7 +31,7 @@ check the completion criteria before marking the batch complete.
 question, and the two summation fixtures from the note are ready to run.
 
 Batch 1 meets its documented-scope criterion. See the [evidence register](evidence.md)
-and [fixture index](testdata/README.md). May Part II, compound comparison
+and [fixture index](../testdata/README.md). May Part II, compound comparison
 glyphs and exact PRINT alignment remain open in the register and their
 dependent batches.
 
@@ -121,7 +121,7 @@ for the CLI status and diagnostic choices.
 prints `1.5797`. Independently check the mean of the base-ten logarithms
 of 1 through 100 against approximately 1.5797000365. Exclude timing text.
 
-Batch 6 is complete. The [May logarithm example](testdata/transcriptions/logarithms.bas)
+Batch 6 is complete. The [May logarithm example](../testdata/transcriptions/logarithms.bas)
 prints `1.5797`. The [evidence register](evidence.md#function-choices) records
 the INT and RND choices and the historical questions tracked in Batch 9.
 
@@ -241,7 +241,7 @@ and interactive transcripts pass. Publish any remaining historical
 uncertainties with their impact. If required behavior remains unverified
 or unimplemented, label the release partial and leave this batch open.
 
-The [release guide](README.md) labels this release partial. The
+The [release guide](../README.md) labels this release partial. The
 [clean-checkout audit](evidence.md#batch-12-release-audit) passed tests,
 vet, build and the smoke programs on Linux with Go 1.22.12 and Go 1.27.0.
 Batch 12 remains open for direct May Part II evidence and the unresolved

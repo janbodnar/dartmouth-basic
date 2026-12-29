@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/janbodnar/dartmouth-basic"
+	"github.com/janbodnar/dartmouth-basic/internal/basic"
 )
 
 func validUser(user string) bool {

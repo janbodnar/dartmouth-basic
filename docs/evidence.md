@@ -320,9 +320,9 @@ CLI and tests edition boundaries. Batch 10 checks the full historical listings.
 ## Batch 10 historical compatibility
 
 The saved-file CLI ran the three worked programs, including the second
-function for the subdivision example. The [fixture index](testdata/README.md)
+function for the subdivision example. The [fixture index](../testdata/README.md)
 records the tutorial listings, fragment adaptations and source readings.
-[Go regressions](cmd/basic/manual_test.go) check stdout, stderr and status,
+[Go regressions](../cmd/basic/manual_test.go) check stdout, stderr and status,
 including each row of the two numerical tables.
 
 | Worked program | Scan and Linux CLI comparison |
@@ -446,7 +446,7 @@ RUN
 
 [May terminal commands and editing, pp. 16–20](https://www.dartmouth.edu/basicfifty/basicmanual_1964.pdf#page=10)
 
-The [session transcript tests](cmd/basic/session_test.go) enter lines out
+The [session transcript tests](../cmd/basic/session_test.go) enter lines out
 of order, recover from a malformed formula, replace and delete numbered
 lines, list and save the buffer, and run it twice. The test compares both
 program records byte for byte with `basic run 446425-M36-2.bas` and
@@ -457,7 +457,7 @@ continues to report diagnostics on stderr.
 
 ## Batch 12 release audit
 
-**Partial May 1964 release.** The [release guide](README.md) lists the
+**Partial May 1964 release.** The [release guide](../README.md) lists the
 14 statements in the reconstructed inventory, all ten named built-ins,
 the session commands and the acceptance programs. The May and October
 sources support the edition boundaries in that list.

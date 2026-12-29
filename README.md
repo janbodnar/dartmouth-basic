@@ -49,7 +49,7 @@ number to replace it. SAVE writes `446425-M36-2.bas` to the current
 directory. Use `./basic run 446425-M36-2.bas` to run it directly, or
 choose OLD in a subsequent session to edit it again. During a RUN, STOP
 cancels execution between instructions and returns to `READY.`.
-[Session commands and file naming](evidence.md#batch-11-interactive-session)
+[Session commands and file naming](docs/evidence.md#batch-11-interactive-session)
 
 ## Coverage by edition
 
@@ -76,8 +76,8 @@ each implemented statement. [May draft, printed pp. 4–15](https://www.dartmout
 | RETURN | Same subroutine evidence. Execution resumes after the call. A RETURN without an active call is an error. |
 | REM | October pp. 43, 45, 57. Numbered remark, including a remark used as a branch target. |
 
-[Rule-by-rule evidence and tests](evidence.md#statements)
-· [Reconstructed inventory and later additions](evidence.md#may-inventory-and-later-editions)
+[Rule-by-rule evidence and tests](docs/evidence.md#statements)
+· [Reconstructed inventory and later additions](docs/evidence.md#may-inventory-and-later-editions)
 
 | Built-ins | Evidence and verified behavior |
 | --- | --- |
@@ -91,7 +91,7 @@ The saved-file profile rejects numbered STOP, packed semicolon PRINT,
 digit-suffixed FOR counters, INPUT and string variables. The first
 three are documented in October. Quoted labels remain available in
 PRINT. The May terminal STOP is available inside `basic session`.
-[Built-in evidence](evidence.md#built-ins-and-arrays)
+[Built-in evidence](docs/evidence.md#built-ins-and-arrays)
 · [October manual, printed pp. 28–41, 45, 56–57](https://alandix.com/wp-content/uploads/2021/07/BASIC_Oct64.pdf)
 · [Kurtz’s notes on later INPUT support](https://www.dartmouth.edu/basicfifty/commands.html)
 
@@ -106,7 +106,7 @@ go build -o ./basic ./cmd/basic
 All three commands passed in clean Linux amd64 checkouts with Go
 1.22.12 and Go 1.27.0. Both built binaries ran 24 runnable fixtures and
 rejected the two invalid fixtures. The saved-file runs produced the expected program records, including
-the two byte-exact summation outputs. [Release audit](evidence.md#batch-12-release-audit)
+the two byte-exact summation outputs. [Release audit](docs/evidence.md#batch-12-release-audit)
 
 | Acceptance check | Verified result |
 | --- | --- |
@@ -119,7 +119,7 @@ the two byte-exact summation outputs. [Release audit](evidence.md#batch-12-relea
 | May pp. 16–20 session | HELLO, user and problem prompts, BASIC, TYPE, OLD, READY, numbered editing, LIST, SAVE, RUN and STOP have transcript coverage. Both session runs and a run of the saved file agree byte for byte. |
 
 [Fixture index and adaptations](testdata/README.md)
-· [Historical output comparisons](evidence.md#batch-10-historical-compatibility)
+· [Historical output comparisons](docs/evidence.md#batch-10-historical-compatibility)
 
 ## Linux behavior and remaining gaps
 
@@ -135,5 +135,5 @@ the two byte-exact summation outputs. [Release audit](evidence.md#batch-12-relea
 Batches 7–9 remain open for May Part II evidence. The glyph and PRINT
 questions recorded in Batches 1 and 10 also remain open. The release
 audit stays open while these differences are unresolved.
-[Batch checklist](batches.md)
-· [Archival leads](evidence.md#remaining-source-work)
+[Batch checklist](docs/batches.md)
+· [Archival leads](docs/evidence.md#remaining-source-work)

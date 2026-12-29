@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/janbodnar/dartmouth-basic"
+	"github.com/janbodnar/dartmouth-basic/internal/basic"
 )
 
 type loginStage int

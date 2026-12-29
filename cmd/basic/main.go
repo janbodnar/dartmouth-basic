@@ -7,7 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/janbodnar/dartmouth-basic"
+	"github.com/janbodnar/dartmouth-basic/internal/basic"
 )
 
 func main() {

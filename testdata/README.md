@@ -47,5 +47,5 @@ The numbered assignment on p. 4 is the runnable form of the p. 1
 preface example. The manual also uses isolated syntax and formula
 illustrations and schematic GO TO and IF fragments on pp. 5–7 and 11.
 Session commands and the page 20 edit sequence are covered by Batch 11.
-See the [Batch 10 evidence](../evidence.md#batch-10-historical-compatibility)
+See the [Batch 10 evidence](../docs/evidence.md#batch-10-historical-compatibility)
 for the scan comparison and exact Linux diagnostic behavior.

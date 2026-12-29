@@ -15,7 +15,7 @@ func TestSummationFixtures(t *testing.T) {
 		{"sum-step2.bas", "20 FOR I = 1 TO 5 STEP 2"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			source, err := os.ReadFile("testdata/original/" + test.name)
+			source, err := os.ReadFile("../../testdata/original/" + test.name)
 			if err != nil {
 				t.Fatal(err)
 			}
